@@ -86,3 +86,74 @@ test("2 after Next month the popover never shows or writes last month's note", a
   expect(await apiNote(request, id, M1)).toBeNull();
   expect(await apiNote(request, id, M)).toBe(NOTE);
 });
+
+test("3 reopening a note puts the caret at the end, so typing appends", async ({
+  page,
+  request,
+}) => {
+  const id = await newPlan(request);
+  await request.patch(`/api/v1/budgets/${id}/months/${M}`, {
+    headers: await authHeaders(),
+    data: { note: NOTE },
+  });
+  await page.goto(`/${id}/budget`);
+  await expect(noteButton(page)).toHaveText(NOTE);
+  await noteButton(page).click();
+  await expect(field(page)).toBeFocused();
+  await expect(field(page)).toHaveValue(NOTE);
+  await page.keyboard.type(" more");
+  await expect(field(page)).toHaveValue(`${NOTE} more`);
+  await page.keyboard.press("Enter");
+  await expect(noteButton(page)).toHaveText(`${NOTE} more`);
+  expect(await apiNote(request, id, M)).toBe(`${NOTE} more`);
+});
+
+test("4 a month read started while the note PATCH is pending never shows the old note", async ({
+  page,
+  request,
+}) => {
+  const id = await newPlan(request);
+  const OLD = "ZZ-TEST old note";
+  const NEW = "ZZ-TEST new note";
+  await request.patch(`/api/v1/budgets/${id}/months/${M}`, {
+    headers: await authHeaders(),
+    data: { note: OLD },
+  });
+  // Records every text the header shows from here on.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __seen: string[] }).__seen = seen;
+    new MutationObserver(() => {
+      const t = document.querySelector(".month-note")?.textContent ?? "";
+      if (seen[seen.length - 1] !== t) seen.push(t);
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  await page.goto(`/${id}/budget`);
+  await expect(noteButton(page)).toHaveText(OLD);
+  // The PATCH is held; the reads of M answer at once with the old value, but land late.
+  await page.route(
+    (url) => url.pathname.endsWith(`/months/${M}`),
+    async (route) => {
+      if (route.request().method() !== "PATCH") return route.fallback();
+      await new Promise((r) => setTimeout(r, 1_500));
+      await route.fallback();
+    },
+  );
+  await delayRoute(page, (url) => url.pathname.endsWith(`/months/${M}`), 500);
+  await page.evaluate(() => {
+    const seen = (window as unknown as { __seen: string[] }).__seen;
+    seen.length = 0;
+    seen.push(document.querySelector(".month-note")?.textContent ?? "");
+  });
+  await noteButton(page).click();
+  await field(page).fill(NEW);
+  await field(page).press("Enter");
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(noteButton(page)).toHaveText(NEW);
+  await expect.poll(() => apiNote(request, id, M)).toBe(NEW);
+  await page.waitForTimeout(1_000);
+  await expect(noteButton(page)).toHaveText(NEW);
+  const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
+  expect(seen.slice(1)).not.toContain(OLD);
+});
