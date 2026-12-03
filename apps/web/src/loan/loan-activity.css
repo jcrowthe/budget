@@ -57,7 +57,7 @@
   padding: var(--space-3);
   border: 1px solid var(--borderSubtle);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .loan-section h3 {
   margin: 0 0 var(--space-2);

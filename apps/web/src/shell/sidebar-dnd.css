@@ -5,7 +5,7 @@
   height: 32px;
   margin: 0 calc(5px + var(--sidebar-resizer)) var(--space-1) var(--space-2);
   box-sizing: border-box;
-  border: 1px dashed var(--actionPrimary);
+  border: 1px dashed var(--sidebarAccent);
   border-radius: var(--radius-md);
   background: transparent;
 }

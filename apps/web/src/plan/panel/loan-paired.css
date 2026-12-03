@@ -54,10 +54,10 @@
 /* Record Payment is the card's main action; Open Payoff Simulator stays secondary. */
 .loan-paired-actions .loan-paired-record {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .loan-paired-actions .loan-paired-record:hover:not(:disabled) {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .loan-paired-actions button:focus-visible {
   outline: 2px solid var(--actionPrimary);

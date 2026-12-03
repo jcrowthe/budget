@@ -135,6 +135,7 @@
   margin-left: 8px;
   border-radius: 50%;
   background: var(--buttonPrimaryBackground);
+  color: var(--buttonPrimaryLabel);
   font-size: 13px;
   font-weight: 600;
 }

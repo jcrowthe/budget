@@ -533,7 +533,7 @@
   padding: 1px;
 }
 .bulk-popover.is-submenu .bulk-popover-body {
-  box-shadow: 0 0 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadowSubmenu);
 }
 .bulk-popover-arrow {
   position: absolute;
@@ -623,7 +623,7 @@
 }
 /* Disabled entries' key caps: rgba(114,116,132,.18) and #727484, measured on Match and Unmatch. */
 .bulk-item[aria-disabled="true"] kbd {
-  background: rgba(114, 116, 132, 0.18);
+  background: var(--keyCapDisabledBackground);
   color: var(--register-icon-muted);
 }
 .bulk-item:not([aria-disabled="true"]):is(:hover, :focus-visible) kbd {
@@ -971,6 +971,7 @@
 }
 .attention-banner:hover {
   background: var(--buttonPrimaryBackground);
+  color: var(--buttonPrimaryLabel);
 }
 .attention-banner svg {
   flex: none;
@@ -991,7 +992,7 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   font: inherit;
   font-size: var(--font-size-md);
   font-weight: 500;
@@ -1019,7 +1020,7 @@
   padding: 0 var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   font-size: var(--font-size-md);
   font-weight: 500;
 }

@@ -1,6 +1,6 @@
 /* The account page and All Accounts header. Values measured on the source at 1600x813 (see docs/account-header-design.md). */
 .acct-head {
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .acct-head-top {
   box-sizing: border-box;
@@ -92,10 +92,10 @@
 .acct-reconcile {
   padding: 0 var(--space-3);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .acct-reconcile:hover {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .acct-star:focus-visible,
 .acct-edit:focus-visible,

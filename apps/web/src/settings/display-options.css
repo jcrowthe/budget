@@ -58,7 +58,7 @@
   padding: var(--space-2);
   border: 2px solid var(--inputBorderSubtle);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
   cursor: pointer;
 }
 .dialog.display-options .do-card:hover {

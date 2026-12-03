@@ -43,11 +43,11 @@
 }
 .view-pill:hover {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .view-pill.is-active {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .view-hr {
   height: 1px;
@@ -146,13 +146,13 @@
 .view-actions .primary {
   margin-top: 0;
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .view-actions .secondary:hover {
   background: var(--buttonSecondaryBackgroundHover);
 }
 .view-actions .primary:hover {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 /* The source's overlay covers View while the popover is open: it never shows hover then. */
 .toolbar-group.right .toolbar-button.is-view[aria-expanded="true"] {

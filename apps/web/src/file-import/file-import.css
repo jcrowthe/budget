@@ -171,13 +171,13 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s;
 }
 .file-import-save:hover {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .file-import-date-icon:focus-visible,
 .file-import-skip-toggle:focus-visible,

@@ -42,7 +42,7 @@
 .reconcile-balance-card {
   padding: var(--space-3);
   border-radius: var(--radius-lg);
-  background: var(--menuHover);
+  background: var(--reconcileCardBackground);
 }
 .reconcile-amount {
   margin: 0;
@@ -80,7 +80,10 @@
 }
 .reconcile-buttons .primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
+}
+.reconcile-buttons .primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .reconcile-buttons button:disabled {
   opacity: 1;
@@ -129,11 +132,14 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   font: inherit;
   font-size: var(--font-size-md);
   font-weight: 500;
   cursor: pointer;
+}
+.reconcile-diff-foot .primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .reconcile-diff-foot .bulk-dialog-check {
   display: flex;
@@ -233,7 +239,10 @@
 }
 .reconcile-bar-buttons .primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
+}
+.reconcile-bar-buttons .primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .reconcile-bar-buttons button:disabled {
   opacity: 0.5;

@@ -5,6 +5,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-3) 0;
   color: var(--labelPrimary);
+  background: var(--surfacePane);
 }
 .loan-page .loan-activity {
   padding-left: 0;
@@ -23,7 +24,7 @@
   padding: var(--space-3);
   border: 1px solid var(--borderSubtle);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .loan-tile-label {
   color: var(--labelSecondary);
@@ -94,7 +95,7 @@
   padding: var(--space-3);
   border: 1px solid var(--borderSubtle);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .loan-card h2 {
   margin: 0;
@@ -353,7 +354,7 @@
   padding: var(--space-3);
   border: 1px solid var(--borderSubtle);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .loan-sim-change {
   margin: 0;

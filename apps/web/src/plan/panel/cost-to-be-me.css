@@ -40,10 +40,10 @@
 }
 .ctbm-btn.is-primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .ctbm-btn.is-primary:hover:not(:disabled) {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .ctbm-btn:disabled {
   opacity: 0.5;

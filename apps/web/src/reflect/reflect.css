@@ -9,6 +9,7 @@
   --reflect-tab-height: 64px;
   --reflect-filter-height: 32px;
   color: var(--labelSecondary);
+  background: var(--surfacePane);
   font-weight: 500;
 }
 
@@ -18,7 +19,7 @@
   gap: 24px;
   height: var(--reflect-tab-height);
   padding: 0 0 0 var(--space-3);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .report-tab {
   display: flex;
@@ -377,7 +378,7 @@
 }
 .month-grid-months button[aria-pressed="true"] {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 
 /* Used inside portalled popovers too: global tokens only; margin 0 beats the global .primary margin-top. */
@@ -400,7 +401,10 @@
 }
 .reflect-btn.primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
+}
+.reflect-btn.primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 
 .filter-popover {
@@ -519,7 +523,7 @@
   margin-bottom: var(--space-3);
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .nw-caption {
   display: flex;
@@ -628,7 +632,7 @@
   stroke-width: 1;
 }
 .nw-marker {
-  fill: var(--backgroundSecondary);
+  fill: var(--surfaceCard);
   stroke: var(--labelPrimary);
   stroke-width: 2;
 }
