@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restores a nightly D1 backup (docs/backup-design.md, "Restore runbook").
 #   restore-backup.sh fetch <id> --out <dir>   (--local --persist-to <abs> | --remote --confirm-remote-production)
-#   restore-backup.sh restore --from <dir>     (--local --persist-to <abs> | --remote --database <name> --confirm-remote-production)
+#   restore-backup.sh restore --from <dir>     --database <name> (--local --persist-to <abs> | --remote --confirm-remote-production)
 # Every guard runs here, in bash, before any wrangler call. A production restore needs the owner's approval.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +12,7 @@ refuse() {
   exit 2
 }
 
-[ $# -ge 1 ] || refuse "usage: restore-backup.sh fetch <id> --out <dir> | restore --from <dir> (--local --persist-to <abs> | --remote --confirm-remote-production)"
+[ $# -ge 1 ] || refuse "usage: restore-backup.sh fetch <id> --out <dir> | restore --from <dir> --database <name> (--local --persist-to <abs> | --remote --confirm-remote-production)"
 cmd="$1"
 shift
 case "$cmd" in fetch | restore) ;; *) refuse "unknown command '$cmd'" ;; esac
@@ -46,11 +46,11 @@ if [ "$cmd" = fetch ]; then
   [ -n "$out" ] || refuse "fetch needs --out <dir>"
 else
   [ -n "$from" ] || refuse "restore needs --from <dir>"
-  if [ "$remote_t" = 1 ] && [ -z "$database" ]; then refuse "a remote restore needs --database <name> of a new, empty database"; fi
+  [ -n "$database" ] || refuse "restore needs --database <name> (of a new, empty database for --remote); there is no default"
 fi
 
 cd "$root"
 if [ "$remote_t" = 1 ]; then target=remote; else target=local; fi
 exec node --experimental-strip-types --no-warnings "$root/scripts/restore-backup.ts" \
   "$cmd" --target "$target" --root "$root" --persist-to "$persist" --id "$id" --out "$out" --from "$from" \
-  --database "${database:-budget-db}"
+  --database "$database"

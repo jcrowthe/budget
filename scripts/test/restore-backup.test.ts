@@ -1,7 +1,9 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -11,10 +13,16 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { gzipSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { backupRun } from "../../apps/worker/src/services/backup";
-import { BACKUP_CRON, BACKUP_PREFIX } from "../../packages/schema/src/backup";
+import {
+  BACKUP_CRON,
+  BACKUP_FORMAT,
+  BACKUP_FORMAT_VERSION,
+  BACKUP_PREFIX,
+} from "../../packages/schema/src/backup";
 import { buildFixture } from "./support/restore-fixture";
 
 const root = new URL("../..", import.meta.url).pathname;
@@ -316,6 +324,81 @@ Logs were written to "${log}"`,
     const { r, tdir } = run({ FAKE_FAIL: "boom" });
     expect(r.status).toBe(1);
     expect(readdirSync(tdir)).toEqual([]);
+  });
+});
+
+describe("self-referencing and cyclic foreign keys (EXF-995)", () => {
+  it("are inserted as NULL and set after every insert", () => {
+    const bin = tmp("restore-cyc-bin");
+    const capture = tmp("restore-cyc-cap");
+    writeFileSync(
+      join(bin, "pnpm"),
+      `#!/bin/sh
+case "$*" in *sqlite_master*) echo '[{"results":[{"n":0}]}]'; exit 0 ;; esac
+while [ $# -gt 0 ]; do [ "$1" = "--file" ] && cp "$2" "${capture}/restore.sql"; shift; done
+echo '[]'
+`,
+    );
+    chmodSync(join(bin, "pnpm"), 0o755);
+    const dir = tmp("restore-cyc");
+    mkdirSync(join(dir, "parts"));
+    const col = (name: string, pk = 0) => ({ name, type: "TEXT", pk });
+    const tables = [
+      ["a", "CREATE TABLE a (id TEXT PRIMARY KEY, parent TEXT REFERENCES a(id))", ["id", "parent"]],
+      ["x", "CREATE TABLE x (id TEXT PRIMARY KEY, y TEXT REFERENCES y(id))", ["id", "y"]],
+      ["y", "CREATE TABLE y (id TEXT PRIMARY KEY, x TEXT REFERENCES x(id))", ["id", "x"]],
+    ] as const;
+    const rows = [
+      [0, 1, "child", "root"],
+      [0, 2, "root", null],
+      [1, 3, "x1", "y1"],
+      [2, 4, "y1", "x1"],
+    ];
+    // Rows carry the rowid first (the text id is not an alias): [table, rowid, id, fk].
+    const part = gzipSync(`${rows.map((r) => JSON.stringify(r)).join("\n")}\n`);
+    writeFileSync(join(dir, "parts", "p.gz"), part);
+    const counts = [2, 1, 1];
+    writeFileSync(
+      join(dir, "manifest.json"),
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        format_version: BACKUP_FORMAT_VERSION,
+        id: "2031-06-02",
+        tables: tables.map(([name, sql, cols], i) => ({
+          name,
+          sql,
+          columns: cols.map((c) => col(c, c === "id" ? 1 : 0)),
+          rowid_alias: null,
+          rows: counts[i],
+        })),
+        indexes: [],
+        parts: [
+          {
+            key: "backups/d1/x/p.gz",
+            rows: rows.length,
+            bytes: part.length,
+            sha256: createHash("sha256").update(part).digest("hex"),
+          },
+        ],
+        rows_total: rows.length,
+      }),
+    );
+    const r = sh(
+      ["restore", "--from", dir, "--remote", "--database", "d", "--confirm-remote-production"],
+      { PATH: `${bin}:${process.env.PATH}` },
+    );
+    expect(r.stdout).toContain("foreign keys set after the inserts: a(parent) x(y) y(x)");
+    const db = new DatabaseSync(":memory:");
+    db.exec("pragma foreign_keys = on");
+    db.exec(
+      readFileSync(join(capture, "restore.sql"), "utf8").replace(
+        "PRAGMA defer_foreign_keys = on;",
+        "",
+      ),
+    );
+    expect(db.prepare("pragma foreign_key_check").all()).toEqual([]);
+    expect(db.prepare("select parent from a where id = 'child'").get()).toEqual({ parent: "root" });
+    expect(db.prepare("select y from x").get()).toEqual({ y: "y1" });
   });
 });
 
