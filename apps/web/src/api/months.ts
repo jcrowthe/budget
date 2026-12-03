@@ -11,7 +11,7 @@ import {
 } from "@budget/schema/months";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
-import { beginWrite, endWrite } from "./monthCache";
+import { beginWrite, endWrite, whenWritesSettled } from "./monthCache";
 import { keepPreviousInPlan } from "./placeholder";
 import { localToday } from "./today";
 
@@ -25,9 +25,14 @@ export const getMonth = async (budgetId: string, month: Month): Promise<MonthDet
 
 /** Unknown fields are stripped by the schema, so additions to the read model cannot break the grid. */
 export const useMonth = (budgetId: string, month: Month) =>
-  useQuery({
+  useQuery<MonthDetail>({
     queryKey: ["month", budgetId, month],
-    queryFn: () => getMonth(budgetId, month),
+    queryFn: async ({ signal }) => {
+      // A read begun during a pending write would return pre-write data over the optimistic value.
+      await whenWritesSettled(budgetId);
+      signal.throwIfAborted();
+      return getMonth(budgetId, month);
+    },
     placeholderData: keepPreviousInPlan<MonthDetail>(budgetId),
   });
 

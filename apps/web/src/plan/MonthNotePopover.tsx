@@ -1,4 +1,4 @@
-import { type RefObject, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useDismiss } from "./useDismiss";
 
 export function MonthNotePopover({
@@ -16,6 +16,13 @@ export function MonthNotePopover({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(note ?? "");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // On open only: the caret goes to the end of the existing text (autoFocus alone leaves it at the start).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, on mount
+  useEffect(() => {
+    const el = inputRef.current;
+    if (el) el.setSelectionRange(el.value.length, el.value.length);
+  }, []);
   useDismiss(ref, onClose, triggerRef, { consumeOutsidePress: true });
   const save = () => {
     const next = text.trim() || null;
@@ -39,6 +46,7 @@ export function MonthNotePopover({
           placeholder="Enter a note..."
           // biome-ignore lint/a11y/noAutofocus: the popover opens on the person's click and the source focuses the field
           autoFocus
+          ref={inputRef}
           rows={2}
           value={text}
           onChange={(e) => setText(e.target.value)}

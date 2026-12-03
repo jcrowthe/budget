@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { authHeaders, testName } from "./support/auth";
+import { delayRoute } from "./support/delay-route";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ym = (offset: number) => {
@@ -342,4 +343,46 @@ test("REST and MCP answer the same", async ({ request }) => {
   ).result.structuredContent;
   expect({ ...viaMcp.category, id: "x" }).toEqual({ ...viaRest.category, id: "x" });
   expect(viaMcp.ready_to_assign).toBe(viaRest.ready_to_assign - 1000);
+});
+
+test("a month read started while an Assigned PATCH is pending never shows the old amount", async ({
+  page,
+  request,
+}) => {
+  await open(page);
+  await setTo(page, RENT, "100");
+  await expect(amountOf(page, RENT)).toContainText("100");
+  await page.route(
+    (url) => /\/categories\//.test(url.pathname),
+    async (route) => {
+      if (route.request().method() !== "PATCH") return route.fallback();
+      await new Promise((r) => setTimeout(r, 1_500));
+      await route.fallback();
+    },
+  );
+  // The month reads answer at once with the old value, but land late.
+  await delayRoute(page, (url) => /\/months\/\d{4}-\d{2}-01$/.test(url.pathname), 500);
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __seen: string[] }).__seen = seen;
+    const read = () => document.querySelector(".category-row .assigned-box .amount")?.textContent;
+    new MutationObserver(() => {
+      const t = read() ?? "";
+      if (seen[seen.length - 1] !== t) seen.push(t);
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  await amountOf(page, RENT).click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("250");
+  await input(page, RENT).press("Enter");
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(amountOf(page, RENT)).toContainText("250");
+  await expect.poll(() => apiAssigned(request, ym(0), RENT)).toBe(250_000);
+  await page.waitForTimeout(800);
+  await expect(amountOf(page, RENT)).toContainText("250");
+  const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
+  const first = seen.findIndex((t) => t.includes("250"));
+  expect(first).toBeGreaterThanOrEqual(0);
+  expect(seen.slice(first).filter((t) => /\b100\b/.test(t))).toEqual([]);
 });
