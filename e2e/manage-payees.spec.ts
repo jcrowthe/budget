@@ -336,28 +336,58 @@ test("10 and 11 delete: an unused payee at once; a used one asks for a new payee
   await expect(page.getByRole("row").filter({ hasText: "ZZ Cafe B" })).toHaveCount(5);
 });
 
-test("12 Select N Unused Payees", async ({ page, request }) => {
+test("12 Select N Unused Payees: shown from 2 unused payees, as the last row of the scrolling list", async ({
+  page,
+  request,
+}) => {
   const s = await seedPayees(request);
   let d = await open(page, s);
-  // With the seed alone: one unused payee, and the link ticks it alone.
-  await expect(btn(d, "Select 1 Unused Payee")).toBeVisible();
-  await realClick(page, btn(d, "Select 1 Unused Payee"));
-  await expect(d.getByText("Payees (1)", { exact: true })).toBeVisible();
-  await expect(tick(d, "ZZ Unused")).toBeChecked();
+  // With the seed alone: one unused payee, and no link (EXF-882: it shows from 2).
+  await expect(d.getByRole("button", { name: /^Select \d+ Unused Payees?$/ })).toHaveCount(0);
   await realClick(page, btn(d, "Done"));
   // A payee whose only transaction was deleted joins it.
   await s
     .tx("ZZ Spare")
     .then((t) => call(request, "DELETE", `/api/v1/budgets/${s.plan}/transactions/${t.id}`));
   d = await openManagePayees(page, s.name);
-  await expect(btn(d, "Select 2 Unused Payees")).toBeVisible();
+  const link = d
+    .locator(".mp-list")
+    .getByRole("button", { name: "Select 2 Unused Payees", exact: true });
+  await link.scrollIntoViewIfNeeded();
+  await expect(link).toBeVisible();
+  // It is the last thing inside the scroller, after the last payee row.
+  expect(
+    await d.locator(".mp-list").evaluate((el) => {
+      const last = [...el.children].filter((c) => c.getAttribute("aria-hidden") !== "true").at(-1);
+      return last?.textContent;
+    }),
+  ).toBe("Select 2 Unused Payees");
   await d.getByRole("textbox", { name: "Search Payees", exact: true }).fill("Spare");
-  await expect(btn(d, "Select 1 Unused Payee")).toBeVisible();
+  await expect(d.getByRole("button", { name: /^Select \d+ Unused Payees?$/ })).toHaveCount(0);
   await d.getByRole("textbox", { name: "Search Payees", exact: true }).fill("");
   await realClick(page, btn(d, "Select 2 Unused Payees"));
   await expect(d.getByText("Payees (2)", { exact: true })).toBeVisible();
   await expect(tick(d, "ZZ Spare")).toBeChecked();
   await expect(tick(d, "ZZ Unused")).toBeChecked();
+});
+
+test("search shows matches inside a collapsed group (Hidden Payees opens collapsed)", async ({
+  page,
+  request,
+}) => {
+  const s = await seedPayees(request);
+  const d = await open(page, s);
+  await realClick(page, pick(d, "ZZ Cafe A"));
+  await realClick(page, btn(d, "Hide"));
+  await expect(d.getByText(/^Hidden Payees/)).toBeVisible();
+  // Collapse the group: its row is not in the list.
+  if (await d.locator(".mp-payee.is-hidden").count())
+    await realClick(page, btn(d, "Collapse Hidden Payees"));
+  await expect(d.locator(".mp-payee.is-hidden")).toHaveCount(0);
+  await d.getByRole("textbox", { name: "Search Payees", exact: true }).fill("Cafe A");
+  await expect(d.locator(".mp-payee.is-hidden .mp-name")).toHaveText(["ZZ Cafe A"]);
+  await d.getByRole("textbox", { name: "Search Payees", exact: true }).fill("");
+  await expect(d.locator(".mp-payee.is-hidden")).toHaveCount(0);
 });
 
 test("11 delete with [No Payee] leaves the payee cell empty", async ({ page, request }) => {

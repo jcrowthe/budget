@@ -101,3 +101,36 @@ test("a save still refused for a missing payee says so at the payee field", asyn
   await field.fill("ZZ Cafe B");
   await expect(cell.getByRole("alert")).toHaveCount(0);
 });
+
+test("combining payees while a draft holds one: the draft follows the survivor and saves", async ({
+  page,
+  request,
+}) => {
+  const s = await seedPayees(request);
+  await page.goto(`/${s.plan}/accounts/${s.checking}`);
+  const field = page.getByRole("combobox", { name: "Payee", exact: true });
+  await realClick(page, page.getByRole("button", { name: "Add Transaction", exact: true }));
+  await field.fill("ZZ Cafe");
+  await realClick(page, page.getByRole("option", { name: "ZZ Cafe A", exact: true }));
+  await page.getByRole("textbox", { name: "Outflow", exact: true }).fill("5");
+  await field.focus();
+  await field.press("ArrowDown");
+  await realClick(page, page.getByRole("button", { name: "Manage Payees", exact: true }));
+  const d = page.getByRole("dialog", { name: "Manage Payees", exact: true });
+  await expect(d).toBeVisible();
+  await realClick(page, btn(d, "Select ZZ Cafe A"));
+  await realClick(page, d.getByRole("checkbox", { name: "Check ZZ Cafe B", exact: true }));
+  const name = d.getByRole("textbox", { name: "New Payee Name", exact: true });
+  await name.fill("ZZ Cafe B");
+  await realClick(page, btn(d, "Combine"));
+  await expect(btn(d, "Select ZZ Cafe A")).toHaveCount(0);
+  await realClick(page, btn(d, "Done"));
+  await expect(d).toHaveCount(0);
+  await expect(field).toHaveValue("ZZ Cafe B");
+  await realClick(page, page.getByRole("button", { name: "Save", exact: true }));
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
+  const rows = (
+    await call(request, "GET", `/api/v1/budgets/${s.plan}/accounts/${s.checking}/transactions`)
+  ).transactions as { amount: number; payee_name: string | null }[];
+  expect(rows.some((t) => t.amount === -5000 && t.payee_name === "ZZ Cafe B")).toBe(true);
+});
