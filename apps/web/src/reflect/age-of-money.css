@@ -6,7 +6,7 @@
 .aom-card {
   padding: 16px;
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .aom-current-title {
   padding-bottom: 4px;

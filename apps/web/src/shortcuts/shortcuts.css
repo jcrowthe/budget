@@ -109,9 +109,13 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
+  color: var(--buttonPrimaryLabel);
   font-size: var(--font-size-md);
   font-weight: 500;
   cursor: pointer;
+}
+.dialog.shortcuts .dialog-footer .primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 
 .shortcut-tip-anchor {

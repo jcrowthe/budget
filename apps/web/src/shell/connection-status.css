@@ -18,20 +18,20 @@
 /* The source's mark is white for every status (--sidebarLabelPrimary). */
 .nav-account-row .nav-link-status {
   /* source badge hover, measured on the test plan's style rules */
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
 }
 /* A badge only when the owner must act (the source's isDirectImportUserActionable). */
 .nav-account-row .nav-link-status[data-status="login_required"],
 .nav-account-row .nav-link-status[data-status="reauthorize"],
 .nav-account-row .nav-link-status[data-status="not_found"],
 .nav-account-row .nav-link-status[data-status="broken"] {
-  background: var(--buttonSubtleBackground);
+  background: var(--sidebarButtonBackground);
 }
 .nav-account-row .nav-link-status[data-status="login_required"]:hover,
 .nav-account-row .nav-link-status[data-status="reauthorize"]:hover,
 .nav-account-row .nav-link-status[data-status="not_found"]:hover,
 .nav-account-row .nav-link-status[data-status="broken"]:hover {
-  background: var(--statusMarkHover);
+  background: var(--sidebarMarkHover);
 }
 .nav-account-row .nav-link-status:focus-visible {
   outline: 2px solid var(--actionPrimary);
@@ -97,13 +97,13 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   cursor: pointer;
   font: inherit;
   font-weight: 500;
 }
 .status-popup-button:hover:not(:disabled) {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .status-popup-button:disabled {
   opacity: 0.5;

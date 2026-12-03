@@ -108,6 +108,10 @@
 }
 .entry-button.is-primary {
   background: var(--buttonPrimaryBackground);
+  color: var(--buttonPrimaryLabel);
+}
+.entry-button.is-primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .entry-button:focus-visible {
   outline: 0;
@@ -237,7 +241,7 @@ button.needs-category {
 }
 .calendar-day.is-selected {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 /* The Repeat select under the day grid (EXF-497); not compared: the source's calendar was out of reach. */
 .calendar-repeat {

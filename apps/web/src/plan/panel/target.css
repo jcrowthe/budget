@@ -117,10 +117,13 @@
   border: 0;
   border-radius: 8px;
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+.target-assign:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .target-breakdown {
   margin-bottom: 16px;
@@ -348,6 +351,9 @@
   font-weight: 500;
   cursor: pointer;
 }
+.target-save:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
+}
 .target-delete {
   color: var(--labelNegative);
 }
@@ -370,7 +376,7 @@
 .target-save {
   padding: 6px 16px;
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .target-form button:disabled,
 .target-form select:disabled,
@@ -509,5 +515,5 @@
 }
 .calendar-day.is-selected {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }

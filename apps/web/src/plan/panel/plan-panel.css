@@ -13,14 +13,14 @@
     max(var(--panel-min), min(60%, calc(100% - var(--grid-min))))
   );
   border-left: 1px solid var(--separatorStandard);
-  background: var(--backgroundPrimary);
+  background: var(--surfacePane);
 }
 .panel-content {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
   /* Source (dark): scrollbar-color rgb(60,62,83) transparent, color-scheme dark; #3c3e53 = --inputBackground */
-  color-scheme: dark;
+  color-scheme: var(--colorScheme);
   scrollbar-color: var(--inputBackground) transparent;
   box-sizing: border-box;
   padding: 16px 16px 48px 12px;
@@ -64,7 +64,7 @@
 .panel-card {
   margin-bottom: 16px;
   border-radius: 8px;
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .card-roll-up {
   display: flex;
@@ -108,7 +108,7 @@
 .panel-card-body {
   box-sizing: border-box;
   padding: 16px 16px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--borderSubtle);
 }
 .panel-card-body[hidden] {
   display: none;
@@ -216,7 +216,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #727484;
+  color: var(--iconFillSecondary);
   cursor: pointer;
 }
 .panel-pencil svg {

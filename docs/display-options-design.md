@@ -81,8 +81,9 @@ whatever the order of the bundle). `theme-light.test.ts` fails when a colour tok
 
 | Role | Dark | Light |
 | -- | -- | -- |
-| ground and cards (`--backgroundPrimary`) | #0c0d22 | #ffffff |
-| panes and group rows (`--backgroundSecondary`, `-Elevated`) | #15172d / #292b3d | #f8f6f2 / #f8f6f2 |
+| ground (`--backgroundPrimary`), cards (`--surfaceCard`) | #0c0d22 / #15172d | #ffffff / #ffffff |
+| panes (`--surfacePane`), group rows (`--backgroundSecondary`, `-Elevated`) | #0c0d22 / #15172d / #292b3d | #f8f6f2 / #f8f6f2 / #f8f6f2 |
+| sidebar (`--sidebarBackground`) | #121330 | #1c1f58 (navy), white labels |
 | lines (`--separatorStandard`, `--inputBorder`) | translucent white / #8b8da3 | #dbd7cc |
 | text (`--labelPrimary`) | #fff | #14152b |
 | secondary / tertiary text | #c4c5cf / #9b9caa | #43455c / #5b5d74 |
@@ -109,86 +110,65 @@ the source's value: `--backgroundSecondary` and `-Elevated` #f8f6f2, `--separato
 #dbd7cc, `--inputBackground` #ffffff, `--borderSubtle` rgba(0,0,0,.1), `--overlay` rgba(0,0,0,.1), `--shadowMenu`
 0 16px 64px rgba(0,0,0,.2), `--buttonPrimaryBackground` #545bfe, `--buttonPrimaryBackgroundActive` #464cd1, the
 secondary button fill (.09, hover .13) and label #475afa. Left on purpose: text colours (`--labelSecondary`,
-`--labelTertiary`, … keep their contrast-checked EXF-472 values), `--sidebarBackground` (the source's sidebar is a dark
-navy in light; the clone's light sidebar is light, so every sidebar label would change), status and callout colours,
+`--labelTertiary`, … keep their contrast-checked EXF-472 values), status and callout colours,
 `--backgroundTertiary` (the source's dialogs and menus are white, which Tertiary already is here), `--actionPrimary`
-(an accent and link colour here; the source's hover fill is `--buttonPrimaryBackgroundActive`, which the overrides below use).
+(an accent and link colour here; the source's hover fill is `--buttonPrimaryBackgroundActive`, which the component sheets use).
 
-### Primary label overrides
+### Primary button tokens
 
-Component sheets write the label of a primary fill as `color: var(--labelPrimary)` and the hover fill as
-`background: var(--actionPrimary)`. Those sheets belong to other units, so `theme-light.css` overrides them by
-selector (with `:not(:disabled)`, so disabled colours stay). A disabled primary whose only disabled style is an
-opacity (`.primary` outside dialogs, except `.primary.large`; `.acct-reconcile`, `.acct-connection-button`,
-`.popover-button.is-primary`, `.status-popup-button`, `.entry-button.is-primary`) keeps the white label too, so it
-reads as the same button faded, as in the dark theme. Dialogs keep `--buttonDisabledBackground`/`-Label`. Follow-up for the owners: use `--buttonPrimaryLabel`
-and `--buttonPrimaryBackgroundActive` in the rule, then delete the override.
+`theme-light.css` holds token values only: one `:root.theme-light` block, checked by
+`scripts/test/theme-light-tokens-only.test.ts` (one block, no `@` rule, custom properties only). Every colour that
+the light theme changes is a token the component sheets use.
 
-Label (`color: var(--buttonPrimaryLabel)`):
+Rules that paint `--buttonPrimaryBackground` write their label as `--buttonPrimaryLabel` (dark: `var(--labelPrimary)`,
+#fff; light #ffffff) and their hover fill as `--buttonPrimaryBackgroundActive` (dark #7583ff; light #464cd1). Three
+tokens carry dark values equal to the old rules:
 
-- `.acct-reconcile` · account/account-header.css:92
-- `.acct-connection-button` · account/connection-status-strip.css:24
-- `.reconcile-buttons .primary` · account/reconcile.css:81
-- `.reconcile-diff-foot .primary` · account/reconcile.css:125
-- `.reconcile-bar-buttons .primary` · account/reconcile.css:234
-- `.file-import-save` · file-import/file-import.css:167
-- `.mp-button` · payees/manage-payees.css:361
-- `.ctbm-btn.is-primary` · plan/panel/cost-to-be-me.css:41
-- `.loan-paired-actions .loan-paired-record` · plan/panel/loan-paired.css:55
-- `.target-assign` · plan/panel/target.css:113
-- `.target-save` · plan/panel/target.css:370
-- `.calendar-day.is-selected` · plan/panel/target.css:510
-- `.popover-button.is-primary` · plan/plan-grid.css:798
-- `.picker-month.is-selected` · plan/plan-header.css:191
-- `.month-note-ok` · plan/plan-header.css:231
-- `.month-grid-months button[aria-pressed="true"]` · reflect/reflect.css:378
-- `.reflect-btn.primary` · reflect/reflect.css:401
-- `.calendar-day.is-selected` · register/entry.css:238
-- `.view-pill:hover` · register/register-view.css:44
-- `.view-pill.is-active` · register/register-view.css:48
-- `.view-actions .primary` · register/register-view.css:146
-- `.attention-banner-view` · register/register.css:986
-- `.bulk-item.approval-button` · register/register.css:1016
-- `.status-popup-button` · shell/connection-status.css:92
-- `.dialog :is(.dialog-footer, .account-modal-footer) button.primary` · shell/global.css:404
-- `.manage-connections .mc-banner[data-kind="reauthorize"] button` · shell/manage-connections.css:298
-- `.manage-connections .mc-banner[data-kind="reauthorize"] button:hover:not(:disabled)` · shell/manage-connections.css:303
-- `.entry-button.is-primary` (inherited label) · register/entry.css:109
-- `.primary` (the plain global button; inherited label) · shell/global.css:495
-- `.recent-move-avatar` · plan/recent-moves/recent-moves.css:127
-- `.attention-banner:hover` · register/register.css:972
+- `--monthSelectedHover` (dark `var(--actionPrimaryActive)`, #a3acff; light #464cd1): the selected month in the plan
+  month picker on hover, which was the pale accent in dark;
+- `--buttonPrimaryBackgroundHover` (dark `var(--buttonPrimaryBackground)`, so no visible change; light #464cd1): the
+  hover fill of primary buttons that had none (reconcile bar and diff footer, entry Save, grid popover, target Assign
+  and Save, month note OK, Reflect `.reflect-btn.primary`, the plain `.primary`, the shortcuts footer);
+- the hover rules that used `--actionPrimary` as a fill now use `--buttonPrimaryBackgroundActive` (dark #7583ff both).
 
-Hover fill (`background: var(--buttonPrimaryBackgroundActive)`):
+`--actionPrimary` stays where it is an accent (outlines, links, resizers, drop gaps) or a fill with no text (checked
+boxes and radios). Disabled: a dialog's and `.primary.large`'s `:disabled` rules keep `--buttonDisabledBackground` and
+`-Label`; the opacity-only disabled buttons keep the white label and fade, in both themes (pinned in
+`e2e/display-options.spec.ts`).
 
-- `.acct-reconcile:hover` · account/account-header.css:97
-- `.acct-connection-button:hover:not(:disabled)` · account/connection-status-strip.css:39
-- `.acct-connection-strip[data-actionable="true"]:hover .acct-connection-button:not(.secondary):not(:disabled)` · account/connection-status-strip.css:84
-- `.file-import-save:hover` · file-import/file-import.css:179
-- `.mp-button.mp-primary:hover:not(:disabled)` · payees/manage-payees.css:415
-- `.ctbm-btn.is-primary:hover:not(:disabled)` · plan/panel/cost-to-be-me.css:45
-- `.loan-paired-actions .loan-paired-record:hover:not(:disabled)` · plan/panel/loan-paired.css:59
-- `.picker-month.is-selected:hover:not(:disabled)` · plan/plan-header.css:195
-- `.view-actions .primary:hover` · register/register-view.css:154
-- `.status-popup-button:hover:not(:disabled)` · shell/connection-status.css:105
-- `.dialog :is(.dialog-footer, .account-modal-footer) button.primary:hover:not(:disabled)` · shell/global.css:422
-- `.primary.large:not(:disabled):hover` · shell/global.css:733
-- `.manage-connections .mc-banner[data-kind="reauthorize"] button:hover:not(:disabled)` · shell/manage-connections.css:303
+### Surface tokens
 
-Selected month and calendar-day pills, `.view-pill` and the Reflect month buttons share the primary fill, so they take
-the white label too (not measured in the source).
+The source draws the page header, the grid toolbar and every card on white and its panes on the warm off-white.
 
-### Structural differences (follow-ups)
+| Token | Dark | Light | Used by |
+| -- | -- | -- | -- |
+| `--surfacePane` | `var(--backgroundPrimary)` #0c0d22 | #f8f6f2 | `.plan-inspector`, `.mp-main`, `.reflect`, `.loan-page`, `.plans-list` |
+| `--surfaceCard` | `var(--backgroundSecondary)` #15172d | #ffffff | `.panel-card`, `.mp-card`, `.do-card`, `.page-header`, `.grid-toolbar`, `.acct-head`, `.report-tabs`, `.sb-card`, `.st-card`, `.aom-card`, `.nw-card`, the Spending Breakdown ring strokes and list fade, the net-worth marker, loan tiles/cards/sections/simulator summary, plans list cards |
 
-The source draws the header band, the grid toolbar and every card on white and its panes on the warm off-white. These
-sheets use `--backgroundSecondary` for the cards, so `theme-light.css` swaps the roles by selector for the Plan header
-and toolbar, the right panel and its cards, the register header, the Manage Payees pane and cards and the Display
-Options cards ("Surface roles" block). Still to do in the component sheets, then delete the block:
+`--backgroundSecondary` stays warm in light and is the secondary fill: group rows, the Reconcile diff card, the info
+boxes and drop zones inside a white dialog, the Income v Expense group rows, key caps' rows. The Display Options card
+hover stays `--menuHover` in both themes.
 
-- cards on `--backgroundSecondary` elsewhere take the warm off-white and not white (Reflect, loans, plan import,
-  reconcile, edit account, views, plans list);
-- Manage Payees' search box shows the active border while it has focus on open; the source's focused state was not read;
-- the sidebar is light in the clone and dark navy in the source;
-- text colours are the clone's darker, contrast-checked values.
+### Sidebar
+
+The source's light sidebar is dark navy (measured on the source: `rgb(28,31,88)` = #1c1f58, hover `rgb(41,44,108)`,
+selected `rgb(56,60,163)`, white labels, Add Account fill rgba(255,255,255,.15), negative balances as red text
+`rgb(191,46,59)` on a white pill). The clone matches it with these tokens, whose dark values are what each rule used
+before: `--sidebarBackground`, `--sidebarHover`, `--sidebarActive`, `--sidebarLabel` (dark `--labelPrimary`; light
+#fff), `--sidebarLabelMuted` (white 75%), `--sidebarLabelSecondary` (white 85%), `--sidebarLabelNegative` (the warning
+mark on navy; light #ffb3ba, not on the source, which draws the mark white), `--sidebarPillLabelNegative` and
+`--sidebarPillBackground` (light #bf2e3b on #fff; dark the old red on nothing), `--sidebarBorder`,
+`--sidebarButtonBackground` and `-Hover`, `--sidebarMarkHover`. The sidebar's own rules use them and set
+`color: var(--sidebarLabel)` on their containers; no token is re-declared on a subtree, so the Edit Account dialog,
+menus and tooltips opened from the sidebar keep the global tokens. Contrast, measured: white on navy 15.15:1, on the
+selected row 8.96:1, on hover 12.57:1, the muted line 7.77:1 or better, the negative pill 5.72:1, the warning mark
+5.30:1 or better (`sidebar-contrast.md`; `e2e/display-options.spec.ts`, "light sidebar").
+
+### Not compared against the source
+
+Screens with no source equivalent in the logged-in account: loans (no loan account), custom views, plan import. They
+follow the system rule (warm pane, white card). Warm greys for text (the optional step) were not adopted: the
+clone's contrast-checked values stay.
 
 ### Variables of units closed to this Build, overridden from theme-light.css
 
@@ -204,24 +184,10 @@ Options cards ("Surface roles" block). Still to do in the component sheets, then
   `--calloutCautiousBackground`, `--calloutPositiveBackground`, `--switchOffTrack`, `--segmentedTrack`,
   `--calloutBadgeBackground`, `--popupBackground`.
 
-## Leftover literals (follow-ups for MREP / FUTA2)
+## Leftover literals
 
-Colour literals still written inside `register/**` and `plan/panel/**` (not variables). Each is overridden for
-light by a selector rule at the end of `theme-light.css`, so none leaves a checked element below 4.5:1; the
-sweeps (`weakText` in the contrast spec, plus a one-off sweep of the inspector and the Reflect pages) found no
-text under 4.5:1. The fix belongs to the owner: use a token, then delete the override.
-
-| File:line | Literal | Effect in light |
-| -- | -- | -- |
-| `plan/panel/plan-panel.css:36` | `color-scheme: dark` | the inspector's scrollbars would be dark; overridden to `light` |
-| `plan/panel/plan-panel.css:124` | `rgba(255, 255, 255, 0.08)` | an invisible card rule; overridden with `--borderSubtle` |
-| `plan/panel/plan-panel.css:232` | `#727484` | grey pencil icon, 4.0:1; overridden with `--iconFillSecondary` |
-| `register/register.css:573` | `rgba(0, 0, 0, 0.1)` | a shadow, harmless; overridden for the light tone |
-| `register/register.css:661` | `rgba(114, 116, 132, 0.18)` | a key cap behind disabled bulk items; overridden with `--keyCapBackground` |
-
-Comments in `register.css:931` and `:973–974` quote hex values; they are not colours. Left alone on purpose in the
-editable files: the app logo's brand fill (`shell/icons.tsx` `Logo`, the same in both themes) and the fallback
-inside `var(--backgroundTertiary, #fff)` in `account/icons.tsx`.
+None left: the five literals of `plan/panel/**` and `register/**` are tokens now (`--colorScheme`, `--borderSubtle`,
+`--iconFillSecondary`, `--shadowSubmenu`, `--keyCapDisabledBackground`).
 
 ## Shared e2e helpers that assume dark colours
 

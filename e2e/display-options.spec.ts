@@ -592,3 +592,90 @@ test("light palette: the register entry Save reads on the primary fill, and a Di
   await c.hover();
   await expect.poll(() => css(c, "background-color")).not.toBe(rest);
 });
+
+/** A custom property resolved to the colour it computes to on the page. */
+const tokenColour = (page: Page, name: string) =>
+  page.evaluate((p) => {
+    const probe = document.createElement("i");
+    probe.style.color = `var(${p})`;
+    document.body.append(probe);
+    const v = getComputedStyle(probe).color;
+    probe.remove();
+    return v;
+  }, name);
+
+// EXF-1133: the primary button's hover and disabled colours come from tokens, in both themes.
+test("light palette: the dialog Apply hovers to the deeper indigo and its disabled state keeps the dimmed tokens", async ({
+  page,
+  request,
+}) => {
+  await goLight(request);
+  await openPlan(page);
+  await openDialog(page);
+  const apply = dialog(page).getByRole("button", { name: "Apply", exact: true });
+  await apply.hover();
+  await expect.poll(() => css(apply, "background-color")).toBe("rgb(70, 76, 209)");
+  await page.mouse.move(5, 5);
+  await apply.evaluate((b) => b.setAttribute("disabled", ""));
+  await expect
+    .poll(() => css(apply, "background-color"))
+    .toBe(await tokenColour(page, "--buttonDisabledBackground"));
+  expect(await css(apply, "color")).toBe(await tokenColour(page, "--buttonDisabledLabel"));
+  await apply.evaluate((b) => b.removeAttribute("disabled"));
+  await cancel(page);
+});
+
+test("dark: the dialog Apply keeps its tokens, hover and disabled", async ({ page }) => {
+  await openPlan(page);
+  await openDialog(page);
+  const apply = dialog(page).getByRole("button", { name: "Apply", exact: true });
+  expect(await css(apply, "background-color")).toBe("rgb(84, 91, 254)");
+  expect(await css(apply, "color")).toBe("rgb(255, 255, 255)");
+  await apply.hover();
+  await expect.poll(() => css(apply, "background-color")).toBe("rgb(117, 131, 255)");
+  await page.mouse.move(5, 5);
+  await apply.evaluate((b) => b.setAttribute("disabled", ""));
+  await expect
+    .poll(() => css(apply, "background-color"))
+    .toBe(await tokenColour(page, "--buttonDisabledBackground"));
+  expect(await css(apply, "color")).toBe(await tokenColour(page, "--buttonDisabledLabel"));
+  await apply.evaluate((b) => b.removeAttribute("disabled"));
+  await cancel(page);
+});
+
+test("light sidebar: navy, and every label, icon, hover and selected state reads at 4.5:1", async ({
+  page,
+  request,
+}) => {
+  await goLight(request);
+  const s = await seedRegister(request);
+  await page.goto(`/${s.plan}/budget`);
+  await expect(page.getByRole("treegrid", { name: "Plan" })).toBeVisible();
+  await expect(html(page)).toHaveClass(/\btheme-light\b/);
+  const side = page.getByRole("navigation", { name: "Sidebar" });
+  const bg = (l: Locator) => css(l, "background-color");
+  const sidebar = page.locator(".sidebar");
+  expect(await bg(sidebar)).toBe("rgb(28, 31, 88)");
+  await expectContrast(side.locator(".plan-button .name"));
+  await expectContrast(side.locator(".plan-button .identity"));
+  const links = side.locator(".nav a");
+  const active = side.locator(".nav a.active").first();
+  await expectContrast(links.first());
+  await expectContrast(active);
+  expect(await bg(active)).toBe("rgb(56, 60, 163)");
+  // a hovered link
+  const other = side.locator(".nav a:not(.active)").first();
+  await other.hover();
+  await expect.poll(() => bg(other)).toBe("rgb(41, 44, 108)");
+  await expectContrast(other);
+  // icons: the svg paints with currentColor of its link
+  expect(await css(active.locator("svg").first(), "color")).toBe("rgb(255, 255, 255)");
+  const row = side.locator(".nav-account-row").first();
+  await expectContrast(row.locator(".name"));
+  await expectContrast(row.locator(".value"));
+  const add = side.getByRole("button", { name: "Add Account" });
+  await expectContrast(add);
+  expect(await bg(add)).toBe("rgba(255, 255, 255, 0.15)");
+  expect(await weakText(page, sidebar)).toEqual([]);
+  await apiCall(request, "DELETE", `/api/v1/budgets/${s.plan}`);
+});

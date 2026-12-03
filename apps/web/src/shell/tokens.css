@@ -2,10 +2,23 @@
 :root {
   --backgroundPrimary: #0c0d22;
   --backgroundSecondary: #15172d;
+  --surfacePane: var(--backgroundPrimary);
+  --surfaceCard: var(--backgroundSecondary);
   --backgroundTertiary: #1f2038;
   --sidebarBackground: #121330;
   --sidebarHover: #1b1d48;
   --sidebarActive: #1c1f58;
+  /* the sidebar's own ink and fills: dark is the global ink; light is white on navy (theme-light.css) */
+  --sidebarLabel: var(--labelPrimary);
+  --sidebarLabelMuted: var(--labelMuted);
+  --sidebarLabelSecondary: var(--labelSecondary);
+  --sidebarLabelNegative: var(--labelNegative);
+  --sidebarPillLabelNegative: var(--labelNegative);
+  --sidebarPillBackground: transparent;
+  --sidebarBorder: var(--borderSubtle);
+  --sidebarButtonBackground: var(--buttonSubtleBackground);
+  --sidebarButtonBackgroundHover: var(--buttonSubtleBackgroundHover);
+  --sidebarMarkHover: var(--statusMarkHover);
   --menuHover: #292b3d;
   --menuDisabledLabel: var(--labelTertiary);
   --labelPrimary: #fff;
@@ -37,6 +50,8 @@
   --buttonDisabledLabel: var(--labelTertiary);
   --buttonSecondaryBackgroundHover: rgba(117, 131, 255, 0.27);
   --keyCapBackground: rgba(114, 116, 132, 0.24);
+  --keyCapDisabledBackground: rgba(114, 116, 132, 0.18);
+  --shadowSubmenu: 0 0 16px rgba(0, 0, 0, 0.1);
   --keyCapTooltipBackground: rgba(255, 255, 255, 0.15);
   --tooltipBackground: #3c3e53;
   --tooltipLabel: #ededf5;
@@ -112,6 +127,10 @@
   --backgroundPrimaryElevated: #1f2038;
   --backgroundSecondaryElevated: #292b3d;
   --buttonPrimaryBackgroundActive: #7583ff;
+  /* the selected month in the plan month picker, on hover (dark: the pale indigo it always was) */
+  /* hover of the primary buttons that had none: dark keeps the fill, light darkens it as the source does */
+  --buttonPrimaryBackgroundHover: var(--buttonPrimaryBackground);
+  --monthSelectedHover: var(--actionPrimaryActive);
   /* the label on a primary fill: white in light (theme-light.css) */
   --buttonPrimaryLabel: var(--labelPrimary);
   --buttonSecondaryBackgroundActive: #7583ff45;

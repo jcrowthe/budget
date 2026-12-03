@@ -39,7 +39,7 @@
   box-sizing: border-box;
   height: 48px;
   padding-left: var(--space-2);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
   border-bottom: 1px solid var(--separatorStandard);
 }
 .toolbar-button {
@@ -797,7 +797,10 @@ button.category-name {
 }
 .popover-button.is-primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
+}
+.popover-button.is-primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .popover-button.is-destructive {
   background: var(--buttonDestructiveBackground);

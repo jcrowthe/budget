@@ -246,7 +246,7 @@
   min-width: 0;
   padding: var(--space-3);
   overflow: auto;
-  background: var(--backgroundPrimary);
+  background: var(--surfacePane);
 }
 .mp-empty {
   display: flex;
@@ -269,7 +269,7 @@
 .mp-card {
   margin-bottom: var(--space-3);
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
   color: var(--labelSecondary);
 }
 .mp-card h2 {
@@ -365,7 +365,7 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
-  color: var(--labelOnColor);
+  color: var(--buttonPrimaryLabel);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.2;
@@ -413,7 +413,7 @@
   color: var(--labelOnColor);
 }
 .mp-button.mp-primary:hover:not(:disabled) {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .mp-button:disabled {
   opacity: 0.5;

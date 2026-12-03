@@ -39,7 +39,7 @@ a {
   display: flex;
   flex-direction: column;
   background: var(--sidebarBackground);
-  border-right: 1px solid var(--borderSubtle);
+  border-right: 1px solid var(--sidebarBorder);
   overflow: visible;
   position: relative;
 }
@@ -63,6 +63,7 @@ a {
 }
 
 .plan-button {
+  color: var(--sidebarLabel);
   display: flex;
   align-items: center;
   width: calc(var(--sidebar-width) - 17px);
@@ -100,7 +101,7 @@ a {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
-  color: var(--labelMuted);
+  color: var(--sidebarLabelMuted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -127,7 +128,7 @@ a {
   height: var(--nav-row);
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
   font-weight: 500;
   text-decoration: none;
 }
@@ -144,6 +145,7 @@ a {
 }
 
 .accounts-card {
+  color: var(--sidebarLabel);
   margin: var(--space-card) calc(var(--space-card) + var(--sidebar-resizer)) 0 var(--space-card);
   padding: var(--space-3);
   border-radius: var(--radius-sm);
@@ -158,10 +160,11 @@ a {
   margin: var(--space-half) 0;
   font-size: var(--font-size-sm);
   font-weight: 500;
-  color: var(--labelMuted);
+  color: var(--sidebarLabelMuted);
 }
 
 .add-account {
+  color: var(--sidebarLabel);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +174,7 @@ a {
   margin: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--buttonSubtleBackground);
+  background: var(--sidebarButtonBackground);
   transition: background-color 0.15s;
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -271,7 +274,7 @@ a {
   display: flex;
   align-items: center;
   padding: 0 var(--space-3);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .page-header h1 {
   margin: 0;
@@ -403,7 +406,7 @@ a {
 }
 .dialog :is(.dialog-footer, .account-modal-footer) button.primary {
   background: var(--buttonPrimaryBackground);
-  color: var(--labelPrimary);
+  color: var(--buttonPrimaryLabel);
 }
 .dialog :is(.dialog-footer, .account-modal-footer) button.secondary {
   background: var(--buttonSecondaryBackground);
@@ -420,7 +423,7 @@ a {
   font-size: var(--font-size-sm);
 }
 .dialog :is(.dialog-footer, .account-modal-footer) button.primary:hover:not(:disabled) {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .dialog :is(.dialog-footer, .account-modal-footer) button.secondary:hover:not(:disabled) {
   background: var(--buttonSecondaryBackgroundHover);
@@ -499,8 +502,12 @@ a {
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--buttonPrimaryBackground);
+  color: var(--buttonPrimaryLabel);
   font-weight: 600;
   cursor: pointer;
+}
+.primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundHover);
 }
 .primary:disabled {
   opacity: 0.5;
@@ -512,6 +519,7 @@ a {
 }
 
 .nav-accounts {
+  color: var(--sidebarLabel);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -528,7 +536,7 @@ a {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
   cursor: pointer;
   font: inherit;
 }
@@ -604,7 +612,7 @@ a {
   height: 6px;
   margin: 5px;
   border-radius: 50%;
-  background: var(--labelPrimary);
+  background: var(--sidebarLabel);
 }
 .nav-account-row:hover .nav-unapproved-dot,
 .nav-account-row:focus-within .nav-unapproved-dot {
@@ -618,10 +626,10 @@ a {
   height: 100%;
 }
 .nav-link-status[data-status="connected"] {
-  color: var(--labelSecondary);
+  color: var(--sidebarLabelSecondary);
 }
 .nav-link-status:not([data-status="connected"]) {
-  color: var(--labelNegative);
+  color: var(--sidebarLabelNegative);
 }
 .nav-account-row .edit {
   position: absolute;
@@ -636,7 +644,7 @@ a {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
   cursor: pointer;
   opacity: 0;
 }
@@ -659,7 +667,7 @@ a {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
   /* Source measured: .nav-account-value margin-bottom -0.2em (computed -2.4px). */
   margin-bottom: -0.2em;
 }
@@ -667,8 +675,8 @@ a {
 .nav-account-group .value.negative {
   padding: 2px 6px;
   border-radius: 1000px;
-  background: transparent;
-  color: var(--labelNegative);
+  background: var(--sidebarPillBackground);
+  color: var(--sidebarPillLabelNegative);
   font-weight: 600;
   margin: 0 -0.265rem 0 0.5rem;
 }
@@ -731,7 +739,7 @@ a {
   opacity: 1;
 }
 .primary.large:not(:disabled):hover {
-  background: var(--actionPrimary);
+  background: var(--buttonPrimaryBackgroundActive);
 }
 .account-modal .intro {
   margin: 0.3rem 0 var(--space-3);
@@ -1074,7 +1082,7 @@ a {
   height: 28px;
   padding: 12px 0;
   box-sizing: content-box;
-  border-bottom: 1px solid var(--borderSubtle);
+  border-bottom: 1px solid var(--sidebarBorder);
 }
 .sidebar-collapse,
 .sidebar-expand {
@@ -1086,7 +1094,7 @@ a {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--labelPrimary);
+  color: var(--sidebarLabel);
   opacity: 0.8;
   cursor: pointer;
 }
@@ -1113,6 +1121,7 @@ a {
   justify-content: center;
 }
 .rail-logo {
+  color: var(--sidebarLabel);
   display: flex;
   align-items: center;
   justify-content: center;

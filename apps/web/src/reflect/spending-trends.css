@@ -7,7 +7,7 @@
   margin-bottom: 16px;
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: var(--backgroundSecondary);
+  background: var(--surfaceCard);
 }
 .st-head {
   display: flex;
