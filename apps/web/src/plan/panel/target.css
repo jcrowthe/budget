@@ -351,9 +351,6 @@
   font-weight: 500;
   cursor: pointer;
 }
-.target-save:hover:not(:disabled) {
-  background: var(--buttonPrimaryBackgroundHover);
-}
 .target-delete {
   color: var(--labelNegative);
 }

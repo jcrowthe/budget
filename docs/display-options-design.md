@@ -127,8 +127,10 @@ tokens carry dark values equal to the old rules:
 - `--monthSelectedHover` (dark `var(--actionPrimaryActive)`, #a3acff; light #464cd1): the selected month in the plan
   month picker on hover, which was the pale accent in dark;
 - `--buttonPrimaryBackgroundHover` (dark `var(--buttonPrimaryBackground)`, so no visible change; light #464cd1): the
-  hover fill of primary buttons that had none (reconcile bar and diff footer, entry Save, grid popover, target Assign
-  and Save, month note OK, Reflect `.reflect-btn.primary`, the plain `.primary`, the shortcuts footer);
+  hover fill of primary buttons that had no hover rule (reconcile popover, diff footer and bar, entry Save, grid
+  popover buttons, target Assign, Reflect `.reflect-btn.primary`). A new hover rule must not outrank an existing one:
+  buttons that already had a hover rule (month note OK, target Save, dialog footers and the shortcuts footer)
+  use `--buttonPrimaryBackgroundActive` through that rule;
 - the hover rules that used `--actionPrimary` as a fill now use `--buttonPrimaryBackgroundActive` (dark #7583ff both).
 
 `--actionPrimary` stays where it is an accent (outlines, links, resizers, drop gaps) or a fill with no text (checked

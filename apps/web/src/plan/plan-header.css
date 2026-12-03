@@ -240,9 +240,6 @@
   font-weight: 500;
   cursor: pointer;
 }
-.month-note-ok:hover:not(:disabled) {
-  background: var(--buttonPrimaryBackgroundHover);
-}
 .month-note-ok:hover {
   background: var(--buttonPrimaryBackgroundActive);
 }

@@ -2,6 +2,7 @@
 :root {
   --backgroundPrimary: #0c0d22;
   --backgroundSecondary: #15172d;
+  --reconcileCardBackground: var(--menuHover);
   --surfacePane: var(--backgroundPrimary);
   --surfaceCard: var(--backgroundSecondary);
   --backgroundTertiary: #1f2038;

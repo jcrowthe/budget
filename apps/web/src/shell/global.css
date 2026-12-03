@@ -506,9 +506,6 @@ a {
   font-weight: 600;
   cursor: pointer;
 }
-.primary:hover:not(:disabled) {
-  background: var(--buttonPrimaryBackgroundHover);
-}
 .primary:disabled {
   opacity: 0.5;
   cursor: default;
