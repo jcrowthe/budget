@@ -58,6 +58,10 @@ export function PayeeList({
   onSelectUnused: () => void;
 }) {
   const isOpen = (g: GroupKey) => open[g] || searching;
+  // While a search is typed the groups show their matches whatever their state: a toggle changes nothing stored.
+  const toggleGroup = (g: GroupKey) => {
+    if (!searching) onToggleGroup(g);
+  };
   const scroller = useRef<HTMLDivElement>(null);
   // The active row's ring is for the keyboard: a mouse click shows only the ticked box.
   const [byKeyboard, setByKeyboard] = useState(false);
@@ -105,15 +109,15 @@ export function PayeeList({
       else onToggle(cur.payee.id);
     } else if (e.key === "Enter" && cur) {
       e.preventDefault();
-      if (cur.kind === "header") onToggleGroup(cur.group);
+      if (cur.kind === "header") toggleGroup(cur.group);
       else if (cur.kind === "unused") onSelectUnused();
       else onSelectOnly(cur.payee.id);
     } else if (e.key === "ArrowRight" && cur?.kind === "header" && !isOpen(cur.group)) {
       e.preventDefault();
-      onToggleGroup(cur.group);
+      toggleGroup(cur.group);
     } else if (e.key === "ArrowLeft" && cur?.kind === "header" && isOpen(cur.group)) {
       e.preventDefault();
-      onToggleGroup(cur.group);
+      toggleGroup(cur.group);
     }
   };
 
@@ -155,7 +159,9 @@ export function PayeeList({
                 className="mp-chevron"
                 aria-label={`${isOpen(g) ? "Collapse" : "Expand"} ${label}`}
                 aria-expanded={isOpen(g)}
-                onClick={() => onToggleGroup(g)}
+                aria-disabled={searching || undefined}
+                title={searching ? "Clear the search to collapse or expand groups" : undefined}
+                onClick={() => toggleGroup(g)}
               >
                 {isOpen(g) ? (
                   <ChevronDownIcon width={10} height={10} />

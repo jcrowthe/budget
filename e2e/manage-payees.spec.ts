@@ -480,10 +480,10 @@ test("group toggles are inert while searching: the state after clearing is the s
   await search.fill("Cafe");
   // Collapsed group (Hidden Payees): shown open while searching; the toggle does nothing.
   await expect(d.locator(".mp-payee.is-hidden .mp-name")).toHaveText(["ZZ Cafe A"]);
-  await realClick(page, btn(d, "Collapse Hidden Payees"));
+  await btn(d, "Collapse Hidden Payees").click({ force: true }); // aria-disabled: nothing may change
   // Expanded group (Payees): same.
   await expect(btn(d, "Collapse Payees")).toBeVisible();
-  await realClick(page, btn(d, "Collapse Payees"));
+  await btn(d, "Collapse Payees").click({ force: true });
   await expect(btn(d, "Collapse Payees")).toBeVisible();
   await search.fill("");
   await expect(d.locator(".mp-payee.is-hidden")).toHaveCount(0);

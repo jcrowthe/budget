@@ -293,7 +293,7 @@ header, footer, left pane width, row height, card frames, dark colours); these w
 - Renaming: the gear follows the title (12px, grey); the `+` button is outlined; the rule-type dropdown is 84px wide.
 - Combine remaps an open draft to the survivor (see *Found, not built* 4).
 - Searching lists matches in every group, collapsed or not (the chevron shows the group open while a search is typed).
-  Group toggles are inert while searching. Hidden Payees still opens collapsed. Typing a search keeps ticked payees
+  Group toggles are inert while searching (the chevron is `aria-disabled`, the click and Enter/Arrow keys are ignored, so the stored state is untouched). Hidden Payees still opens collapsed. Typing a search keeps ticked payees
   (kept as the source's behaviour).
 - Minor: the list starts under the search box with no gap; search icon 14px, chevrons 10px; Hide / Delete text 16px.
 - Sizes that are estimates, not measured from the source: the 84px rule-type select, 20px radios, 12px gaps, 14px search
