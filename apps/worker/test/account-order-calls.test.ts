@@ -56,6 +56,10 @@ async function world(n: number, tie: boolean) {
   }
   if (tie) {
     await env.DB.prepare("update accounts set sort_order = 0 where budget_id = ?").bind(bid).run();
+    // With every sort_order tied the current order is asc(id), and the ids are random UUIDs: return the ids in
+    // that order so the caller's reversal is always a real reorder (in creation order it is a no-op, with no
+    // write, one time in n! for n random ids).
+    ids.sort();
   }
   return { bid, ids };
 }

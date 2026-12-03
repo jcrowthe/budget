@@ -1,13 +1,14 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { testName } from "./support/auth";
+import { PINNED_DAY, PINNED_MONTH, pinClock } from "./support/clock";
 import { call } from "./support/register-seed";
 
 // EXF-541: a loan's page: tiles, payoff date, progress chart, paired category, simulator shell.
 // The clock is fixed at 2026-11-16 (as e2e/loan-activity.spec.ts), so "this month" is November 2026.
-const CLOCK = "2026-11-16";
-const NOV = "2026-11-01";
-const fixClock = (page: Page) => page.clock.setFixedTime(new Date(`${CLOCK}T12:00:00`));
+const CLOCK = PINNED_DAY;
+const NOV = PINNED_MONTH;
+const fixClock = pinClock;
 
 async function seed(request: APIRequestContext) {
   const { budget } = await call(request, "POST", "/api/v1/budgets", {
@@ -134,11 +135,16 @@ test("AC3: the paired panel with and without a target; Get Started pairs", async
   await page.goBack();
   await expect(panel).toBeVisible();
 
-  await call(request, "PUT", `/api/v1/budgets/${s.plan}/categories/${s.cat}/target`, {
-    cadence: "monthly",
-    behavior: "set_aside",
-    amount: 1600000,
-  });
+  await call(
+    request,
+    "PUT",
+    `/api/v1/budgets/${s.plan}/categories/${s.cat}/target?today=${CLOCK}`,
+    {
+      cadence: "monthly",
+      behavior: "set_aside",
+      amount: 1600000,
+    },
+  );
   await page.reload();
   await expect(panel.getByText("$1,600.00")).toBeVisible();
   await expect(panel.getByText("Monthly Debt Payment")).toBeVisible();

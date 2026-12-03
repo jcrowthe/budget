@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { PINNED_DAY, pinClock, pinnedNow } from "./support/clock";
 import { seedWorked } from "./support/reconcile-seed";
 import { call, realClick } from "./support/register-seed";
 import {
@@ -14,6 +15,9 @@ import {
 // parts are built from the tickets and compared with nothing in the source.
 
 test.use({ viewport: { width: 1440, height: 900 } });
+
+// The page's clock and every seeded date share one pinned day (e2e/support/clock.ts), so "this month" is fixed.
+test.beforeEach(({ page }) => pinClock(page));
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const viewButton = (page: Page) =>
@@ -48,7 +52,7 @@ test("the View button, its tooltip and the popover as it opens (AC1)", async ({
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   await open(page, s.plan, s.a);
   const toolbar = page.getByRole("toolbar", { name: "Register toolbar" });
   const view = await viewButton(page).boundingBox();
@@ -72,7 +76,7 @@ test("the View button, its tooltip and the popover as it opens (AC1)", async ({
     await expect(pill(page, p)).toHaveAttribute("aria-pressed", "false");
   }
   await expect(pill(page, "All Dates")).toHaveAttribute("aria-pressed", "true");
-  const now = new Date();
+  const now = pinnedNow();
   await expect(dialog(page).getByLabel("From month")).toHaveValue(String(now.getMonth() + 1));
   await expect(dialog(page).getByLabel("From year")).toHaveValue(String(now.getFullYear()));
   await expect(dialog(page).getByLabel("To month")).toHaveValue(String(now.getMonth() + 1));
@@ -95,10 +99,10 @@ test("a preset hides rows at once and the header keeps its totals (AC4)", async 
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   const old = await call(request, "POST", `/api/v1/budgets/${s.plan}/transactions`, {
     account_id: s.a,
-    date: monthsAgo(2),
+    date: monthsAgo(2, PINNED_DAY),
     amount: -5000,
     payee_name: "ZZ Old",
     cleared: "cleared",
@@ -124,7 +128,7 @@ test("a preset hides rows at once and the header keeps its totals (AC4)", async 
 
   await realClick(page, viewButton(page));
   await expect(pill(page, "This Month")).toHaveAttribute("aria-pressed", "true");
-  const now = new Date();
+  const now = pinnedNow();
   for (const w of ["From", "To"]) {
     await expect(dialog(page).getByLabel(`${w} month`)).toHaveValue(String(now.getMonth() + 1));
     await expect(dialog(page).getByLabel(`${w} year`)).toHaveValue(String(now.getFullYear()));
@@ -133,7 +137,7 @@ test("a preset hides rows at once and the header keeps its totals (AC4)", async 
   await expect(row(page, "ZZ Old")).toBeVisible();
   await expect(footer(page)).toHaveCount(0);
   await realClick(page, viewButton(page));
-  const from = new Date(monthsAgo(2));
+  const from = new Date(monthsAgo(2, PINNED_DAY));
   await expect(dialog(page).getByLabel("From month")).toHaveValue(String(from.getMonth() + 1));
   await expect(dialog(page).getByLabel("From year")).toHaveValue(String(from.getFullYear()));
   // A select removes the highlight.
@@ -180,7 +184,7 @@ test("Show Running Balance: the ticket's example, a negative balance in red (AC3
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   await open(page, s.plan, s.a);
   await expect(page.getByRole("columnheader", { name: "BALANCE", exact: true })).toHaveCount(0);
   await realClick(page, viewButton(page));
@@ -226,7 +230,7 @@ test("Show Flags off hides the column, header and cells, also in the add row (AC
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   await open(page, s.plan, s.a);
   await expect(page.locator(".register-table th.cell-flag")).toHaveCount(1);
   await expect(page.locator(".register-table td.cell-flag")).toHaveCount(4);
@@ -255,7 +259,7 @@ test("settings are kept per account and once for All Accounts, across a reload (
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   await open(page, s.plan, s.a);
   await realClick(page, viewButton(page));
   await realClick(page, check(page, "Show Running Balance"));
@@ -300,7 +304,7 @@ test("settings are kept per account and once for All Accounts, across a reload (
 });
 
 test("the All Accounts popover has no Show Running Balance (AC7)", async ({ page, request }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   await open(page, s.plan);
   await realClick(page, viewButton(page));
   await expect(dialog(page)).toBeVisible();
@@ -318,7 +322,7 @@ test("Cancel, Escape, a click outside and View again discard and send nothing (C
   page,
   request,
 }) => {
-  const s = await seedBalances(request);
+  const s = await seedBalances(request, 500000, PINNED_DAY);
   let puts = 0;
   page.on("request", (r) => {
     if (r.url().includes("view_settings") && r.method() === "PUT") puts++;
@@ -337,7 +341,7 @@ test("Cancel, Escape, a click outside and View again discard and send nothing (C
     await realClick(page, check(page, "Show Flags"));
     await dialog(page)
       .getByLabel("From year")
-      .selectOption(String(new Date().getFullYear() + 3));
+      .selectOption(String(pinnedNow().getFullYear() + 3));
     await close();
     await expect(dialog(page), how).toHaveCount(0);
     await expect(page.getByRole("columnheader", { name: "BALANCE" })).toHaveCount(0);
@@ -361,7 +365,7 @@ test("in reconcile mode a row outside the date range shows and can be cleared (c
   const old = (
     await call(request, "POST", `/api/v1/budgets/${w.plan}/transactions`, {
       account_id: w.checking,
-      date: monthsAgo(2),
+      date: monthsAgo(2, PINNED_DAY),
       amount: -1000,
       payee_name: "ZZ Old Row",
       cleared: "uncleared",

@@ -1,15 +1,9 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { authHeaders, testName } from "./support/auth";
+import { monthAt, pinClock } from "./support/clock";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const at = (delta: number) => {
-  const d = new Date(new Date().getFullYear(), new Date().getMonth() + delta, 1);
-  return {
-    key: `${d.getFullYear()}${pad(d.getMonth() + 1)}`,
-    iso: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`,
-  };
-};
+const at = monthAt;
 const label = (key: string) =>
   new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(4)) - 1, 1)).toLocaleDateString(
     "en-US",
@@ -19,6 +13,18 @@ const M = at(0);
 const M1 = at(1);
 const NOTE = "ZZ-TEST note for this month, long enough to be cut";
 const NEXT_TITLE = "Before you can move to next month, you need to assign money this month.";
+
+// The page's clock is pinned (e2e/support/clock.ts) and M is the pinned month. The server's own clock is not, so
+// a new plan's first month is rewritten to M: the plan "was created this month", whenever the suite runs.
+test.beforeEach(async ({ page }) => {
+  await pinClock(page);
+  await page.route("**/api/v1/budgets/*/month-range", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    body.data.first_month = M.iso;
+    await route.fulfill({ response: res, json: body });
+  });
+});
 
 const created: string[] = [];
 async function newPlan(request: APIRequestContext) {
