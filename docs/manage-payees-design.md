@@ -169,8 +169,12 @@ replacement stays refused with 422.
    with an optional `payee_ids` (same tool, so the tool count is unchanged). Rows carry `payee_name`; the popover adds a
    PAYEE column (first; the source's column order was not checked in its app) when several are selected.
 3. After a rename, the next import with the bank's old text creates that payee again (`plaid-sync.ts:308`); EXF-467.
-4. A draft row whose picked payee is deleted in the dialog is refused on Save (`Payee not found in this plan`). Steps:
-   Add Transaction, pick `ZZ A`, footer `Manage Payees`, delete `ZZ A`, `Done`, `Save`.
+4. ~~A draft row whose picked payee is deleted in the dialog is refused on Save (`Payee not found in this plan`)~~ Built
+   (EXF-882): the dialog notes each delete's replacement (`payees/deleted-payees.ts`) before sending it. When the payees
+   list no longer has the open row's payee, the row (and each split line) takes the replacement, or is cleared when none was
+   chosen or the payee went another way (a combine, another tab). A save still refused with `Payee not found in this plan` is
+   shown under the payee field (or the split line's), and leaves when the payee changes. No API change.
+   `e2e/payee-deleted-draft.spec.ts`.
 
 ## Acceptance
 

@@ -26,6 +26,7 @@ export function PayeeField({
   onPicked,
   onTransfer,
   transferLabel,
+  error,
 }: {
   payees: Payee[];
   value: { id: string | null; name: string };
@@ -42,6 +43,8 @@ export function PayeeField({
   onTransfer?: (accountId: string, name: string, label: string) => void;
   /** The label of a transfer entry; "To/From <account>" by default, "Payment from <account>" for a card's cash sources. */
   transferLabel?: (p: Payee) => string;
+  /** A refusal of this payee, in words, shown under the field until the payee changes. */
+  error?: string | null;
 }) {
   const { budgetId } = useParams();
   const [managing, setManaging] = useState(false);
@@ -180,6 +183,11 @@ export function PayeeField({
           );
         }}
       />
+      {error ? (
+        <span className="entry-message" role="alert">
+          {error}
+        </span>
+      ) : null}
       {managing ? (
         <ManagePayeesDialog
           budgetId={budgetId ?? null}

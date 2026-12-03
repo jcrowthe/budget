@@ -66,3 +66,38 @@ test("delete the draft's payee with [No Payee]: the payee is cleared and the row
   await expect(page.getByRole("alert").filter({ hasText: "Payee not found" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
 });
+
+test("a save still refused for a missing payee says so at the payee field", async ({
+  page,
+  request,
+}) => {
+  const s = await seedPayees(request);
+  await page.route(
+    (url) => url.pathname === `/api/v1/budgets/${s.plan}/transactions`,
+    (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 422,
+            contentType: "application/json",
+            body: JSON.stringify({
+              error: {
+                id: "e1",
+                name: "unprocessable_entity",
+                detail: "Payee not found in this plan",
+              },
+            }),
+          })
+        : route.fallback(),
+  );
+  await page.goto(`/${s.plan}/accounts/${s.checking}`);
+  const field = page.getByRole("combobox", { name: "Payee", exact: true });
+  await realClick(page, page.getByRole("button", { name: "Add Transaction", exact: true }));
+  await field.fill("ZZ Cafe");
+  await realClick(page, page.getByRole("option", { name: "ZZ Cafe A", exact: true }));
+  await page.getByRole("textbox", { name: "Outflow", exact: true }).fill("5");
+  await realClick(page, page.getByRole("button", { name: "Save", exact: true }));
+  const cell = page.locator('td[data-field="payee"]');
+  await expect(cell.getByRole("alert")).toHaveText(/This payee no longer exists/);
+  await field.fill("ZZ Cafe B");
+  await expect(cell.getByRole("alert")).toHaveCount(0);
+});
