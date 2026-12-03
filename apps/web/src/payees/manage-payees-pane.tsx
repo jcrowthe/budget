@@ -254,11 +254,7 @@ function SelectedNames({
         ))}
         {used > 0 ? (
           <div className="mp-show">
-            <button
-              type="button"
-              className="mp-button secondary"
-              onClick={(e) => onShow(e.currentTarget)}
-            >
+            <button type="button" className="mp-link" onClick={(e) => onShow(e.currentTarget)}>
               {showTransactionsLabel(used)}
             </button>
           </div>
@@ -359,11 +355,7 @@ function NameCard({
           {n === 0 ? (
             <span className="mp-none">No Transactions</span>
           ) : (
-            <button
-              type="button"
-              className="mp-button secondary"
-              onClick={(e) => onShow(e.currentTarget)}
-            >
+            <button type="button" className="mp-link" onClick={(e) => onShow(e.currentTarget)}>
               {showTransactionsLabel(n)}
             </button>
           )}

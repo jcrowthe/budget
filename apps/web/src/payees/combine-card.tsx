@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ApiError } from "../api/client";
 import { combinePayees, invalidatePayeeViews } from "../api/payees";
+import { rememberDeletedPayees } from "./deleted-payees";
 
 /**
  * Combine and Rename (EXF-512): the selected payees become one. The field starts as the first-selected payee's name.
@@ -36,6 +37,11 @@ export function CombineCard({
     setPending(true);
     setFault("");
     try {
+      // The others leave the list; an open draft holding one follows it to the survivor (EXF-882).
+      rememberDeletedPayees(
+        selected.filter((p) => p.id !== target.id).map((p) => p.id),
+        target.id,
+      );
       await combinePayees(budgetId, { ids: selected.map((p) => p.id), name, targetId: target.id });
       await invalidatePayeeViews(qc, budgetId);
       onDone();

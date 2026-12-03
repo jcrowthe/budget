@@ -122,9 +122,11 @@
   color: var(--actionPrimary);
 }
 .mp-list {
+  scrollbar-color: var(--inputBackground) transparent;
+  color-scheme: var(--colorScheme);
   flex: 1;
   min-height: 0;
-  margin-top: var(--space-2);
+  margin-top: 0;
   padding-bottom: var(--space-2);
   overflow-y: auto;
 }
@@ -147,7 +149,7 @@
 .mp-payee:hover {
   background: var(--backgroundSecondary);
 }
-.mp-row.is-active {
+.mp-list.is-keyboard .mp-row.is-active {
   outline: 2px solid var(--actionPrimary);
   outline-offset: -2px;
 }
@@ -218,13 +220,8 @@
 .mp-payee.is-hidden .mp-name {
   color: var(--labelSecondary);
 }
-.mp-unused {
-  display: flex;
-  flex: none;
-  align-items: center;
-  box-sizing: border-box;
-  height: 33px;
-  padding: 0 var(--space-3);
+.mp-row.mp-unused {
+  padding-left: var(--space-3);
 }
 .mp-link {
   padding: 0;
@@ -332,7 +329,11 @@
   border-radius: var(--radius-xs);
 }
 .mp-show {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
+}
+.mp-card-body > .mp-input + .mp-show,
+.mp-card-body > .mp-error + .mp-show {
+  margin-top: var(--space-3);
 }
 .mp-none {
   color: var(--labelSecondary);
@@ -380,6 +381,28 @@
 }
 .mp-button.secondary:hover:not(:disabled) {
   background: var(--buttonSecondaryBackgroundHover);
+}
+/* Footer Undo and Redo: the source's ghost button, blue label with its own disabled colour. */
+.mp-button.mp-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: transparent;
+  color: var(--buttonGhostLabel);
+}
+.mp-button.mp-ghost:hover:not(:disabled) {
+  background: var(--buttonSecondaryBackground);
+}
+.mp-button.mp-ghost:disabled {
+  background: transparent;
+  color: var(--labelTertiary);
+  opacity: 1;
+}
+.mp-button.mp-ghost svg {
+  flex: none;
+}
+.mp-pane .mp-buttons .mp-button {
+  font-size: var(--font-size-md);
 }
 .mp-button.destructive {
   background: var(--mp-negative-bg);
@@ -613,22 +636,26 @@
 }
 .mp-rule-row {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) 32px;
+  grid-template-columns: 84px minmax(0, 1fr) 32px;
   align-items: center;
   gap: var(--space-2);
 }
 .mp-rule-kind {
   width: 100%;
 }
+.mp-rules-gear {
+  flex: none;
+  color: var(--labelSecondary);
+}
 .mp-rule-button {
   box-sizing: border-box;
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--actionPrimary);
   border-radius: var(--radius-lg);
-  background: var(--buttonSecondaryBackground);
-  color: var(--buttonSecondaryLabel);
+  background: transparent;
+  color: var(--actionPrimary);
   font-size: var(--font-size-md);
   line-height: 1;
   cursor: pointer;
@@ -658,6 +685,7 @@
   display: flex;
 }
 .mp-pane .mp-rule-button:disabled {
+  border-color: transparent;
   background: var(--menuHover);
   color: var(--labelTertiary);
   opacity: 1;
@@ -667,8 +695,8 @@
 .mp-categorization .mp-cat-option {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
   color: var(--labelPrimary);
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -678,12 +706,31 @@
   margin-top: 0;
 }
 .mp-categorization .mp-cat-option input {
+  appearance: none;
+  box-sizing: border-box;
   flex: none;
+  width: 20px;
+  height: 20px;
   margin: 0;
-  accent-color: var(--actionPrimary);
+  border: 2px solid var(--inputBorder);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.mp-categorization .mp-cat-option input:checked {
+  border-color: var(--actionPrimary);
+  background: radial-gradient(var(--actionPrimary) 0 4px, transparent 5px);
+}
+.mp-categorization .mp-cat-option input:focus-visible {
+  outline: 2px solid var(--actionPrimary);
+  outline-offset: 2px;
+}
+.mp-categorization .mp-cat-option input:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 .mp-categorization .mp-cat-detail {
-  margin: var(--space-1) 0 0 calc(13px + var(--space-2));
+  margin: var(--space-2) 0 0 calc(20px + var(--space-3));
   color: var(--labelSecondary);
   font-size: var(--font-size-sm);
   line-height: 1.5;
@@ -692,8 +739,9 @@
   margin: 0 0 var(--space-1);
 }
 .mp-categorization .mp-cat-detail strong {
+  display: block;
   color: var(--labelPrimary);
-  font-weight: 500;
+  font-weight: 700;
 }
 /* The register's picker, dressed as the card's own field (`.mp-input`): 32px, input fill, quiet border until focused. */
 .mp-categorization .mp-cat-field {
