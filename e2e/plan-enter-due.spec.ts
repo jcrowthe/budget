@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { PINNED_DAY, PINNED_KEY } from "./support/clock";
 import { seed, txs } from "./support/register-seed";
 import { createSched, enterDueApi, fixClock, listSched } from "./support/scheduled-seed";
 
@@ -7,7 +8,7 @@ import { createSched, enterDueApi, fixClock, listSched } from "./support/schedul
 // Dates are pinned: the schedule is made on 2026-11-15 and is due on 2026-11-16, the browser's fixed day.
 
 const CREATED = "2026-11-15";
-const DUE = "2026-11-16";
+const DUE = PINNED_DAY;
 const name = "ZZ-TEST Plan Due";
 
 const catRow = (page: Page, n: string) =>
@@ -17,7 +18,7 @@ test("opening the Plan page enters what is due, and an account opened next adds 
   page,
   request,
 }) => {
-  const s = await seed(request);
+  const s = await seed(request, true, DUE);
   await createSched(request, s.plan, CREATED, {
     account_id: s.checking,
     date_first: DUE,
@@ -31,7 +32,7 @@ test("opening the Plan page enters what is due, and an account opened next adds 
   expect(await mine()).toHaveLength(0);
 
   await fixClock(page, DUE);
-  await page.goto(`/${s.plan}/budget/202611`);
+  await page.goto(`/${s.plan}/budget/${PINNED_KEY}`);
   const food = catRow(page, "D4 Groceries");
   await expect(food).toBeVisible();
   await expect(food.locator(".cell-activity")).toHaveText("−$30.00");

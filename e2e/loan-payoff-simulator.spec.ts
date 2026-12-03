@@ -1,14 +1,15 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { testName } from "./support/auth";
+import { PINNED_DAY, PINNED_MONTH, pinClock } from "./support/clock";
 import { call } from "./support/register-seed";
 
 // EXF-544: the Loan Payoff Simulator: Monthly Payment and a one-time extra, the Simulation series, the savings
 // and Copy to plan. The clock is fixed at 2026-11-16 (as e2e/loan-page.spec.ts). The seeded mortgage is the
 // ticket's observed loan: 199,500.00 at 6%, escrow 300.00, minimum 1,500.00 (357 payments, Aug 2056).
-const CLOCK = "2026-11-16";
-const NOV = "2026-11-01";
-const fixClock = (page: Page) => page.clock.setFixedTime(new Date(`${CLOCK}T12:00:00`));
+const CLOCK = PINNED_DAY;
+const NOV = PINNED_MONTH;
+const fixClock = pinClock;
 
 async function seed(request: APIRequestContext) {
   const { budget } = await call(request, "POST", "/api/v1/budgets", { name: testName("loan sim") });
@@ -79,11 +80,16 @@ test("AC1: opens prefilled with the minimum or the paired target, 357 payments a
   await expect(summary(page)).toContainText("Paying the minimum every month:");
   await expect(extra(page)).toBeVisible();
 
-  await call(request, "PUT", `/api/v1/budgets/${s.plan}/categories/${s.cat}/target`, {
-    type: "debt_payment",
-    amount: 1800000,
-    day: "last",
-  });
+  await call(
+    request,
+    "PUT",
+    `/api/v1/budgets/${s.plan}/categories/${s.cat}/target?today=${CLOCK}`,
+    {
+      type: "debt_payment",
+      amount: 1800000,
+      day: "last",
+    },
+  );
   // The open dialog is flagged in the URL (?simulate=1) and survives a reload: close it first.
   await page.keyboard.press("Escape");
   await expect(dialog(page)).toBeHidden();

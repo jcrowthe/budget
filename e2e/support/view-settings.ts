@@ -28,14 +28,16 @@ export const viewSettingsOf = async (request: APIRequestContext, plan: string, s
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const daysAgo = (n: number) => {
-  const d = new Date();
+/** `from` is a `YYYY-MM-DD` day when the page's clock is pinned (e2e/support/clock.ts); default: the real today. */
+const base = (from?: string) => (from ? new Date(`${from}T12:00:00`) : new Date());
+export const daysAgo = (n: number, from?: string) => {
+  const d = base(from);
   d.setDate(d.getDate() - n);
   return iso(d);
 };
 /** The 15th of the month `n` months back. */
-export const monthsAgo = (n: number) => {
-  const d = new Date();
+export const monthsAgo = (n: number, from?: string) => {
+  const d = base(from);
   return iso(new Date(d.getFullYear(), d.getMonth() - n, 15));
 };
 export const MONTH_NAMES = [
@@ -57,7 +59,11 @@ export const MONTH_NAMES = [
  * A plan with ZZ Balance (Starting Balance +500.00 three days ago, a +30.00 refund, a -20.00 and a -600.00
  * outflow on the days after: balances 500.00, 530.00, 510.00, -90.00) and an untouched ZZ Other. API only.
  */
-export async function seedBalances(request: APIRequestContext, startingBalance = 500000) {
+export async function seedBalances(
+  request: APIRequestContext,
+  startingBalance = 500000,
+  today?: string,
+) {
   const { budget } = await call(request, "POST", "/api/v1/budgets", {
     name: `ZZ-TEST view ${Math.random().toString(36).slice(2, 8)}`,
   });
@@ -71,8 +77,8 @@ export async function seedBalances(request: APIRequestContext, startingBalance =
         date,
       })
     ).account.id as string;
-  const a = await open("ZZ Balance", startingBalance, daysAgo(3));
-  const b = await open("ZZ Other", 100000, daysAgo(3));
+  const a = await open("ZZ Balance", startingBalance, daysAgo(3, today));
+  const b = await open("ZZ Other", 100000, daysAgo(3, today));
   const add = (payee: string, amount: number, date: string, extra: Record<string, unknown> = {}) =>
     call(request, "POST", `/api/v1/budgets/${plan}/transactions`, {
       account_id: a,
@@ -82,8 +88,8 @@ export async function seedBalances(request: APIRequestContext, startingBalance =
       cleared: "cleared",
       ...extra,
     });
-  await add("ZZ Refund", 30000, daysAgo(2), { inflow_to_ready_to_assign: true });
-  await add("ZZ Fuel", -20000, daysAgo(1));
-  await add("ZZ Big", -600000, daysAgo(0));
+  await add("ZZ Refund", 30000, daysAgo(2, today), { inflow_to_ready_to_assign: true });
+  await add("ZZ Fuel", -20000, daysAgo(1, today));
+  await add("ZZ Big", -600000, daysAgo(0, today));
   return { plan, a, b };
 }

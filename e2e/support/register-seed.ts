@@ -19,12 +19,17 @@ export async function call(
   return (await res.json()).data;
 }
 
-/** A plan with ZZ Checking ($2,500.00), ZZ Card ($1,500.00 owed), ZZ Asset (tracking) and D4 Groceries ($200.00). */
-export async function seed(request: APIRequestContext, withCategory = true) {
+/**
+ * A plan with ZZ Checking ($2,500.00), ZZ Card ($1,500.00 owed), ZZ Asset (tracking) and D4 Groceries ($200.00).
+ * The accounts are opened on `day` and the $200.00 is assigned in its month: pass the pinned day when the page's
+ * clock is pinned (e2e/support/clock.ts), or the app and the seed disagree on the month.
+ */
+export async function seed(request: APIRequestContext, withCategory = true, day = TODAY) {
+  const month = `${day.slice(0, 7)}-01`;
   const { budget } = await call(request, "POST", "/api/v1/budgets", { name: testName("entry") });
   const plan = budget.id as string;
   const open = (name: string, type: string, balance: number) =>
-    call(request, "POST", `/api/v1/budgets/${plan}/accounts`, { name, type, balance, date: TODAY });
+    call(request, "POST", `/api/v1/budgets/${plan}/accounts`, { name, type, balance, date: day });
   const checking = (await open("ZZ Checking", "checking", 2500000)).account.id as string;
   const card = (await open("ZZ Card", "creditCard", 1500000)).account.id as string;
   const asset = (await open("ZZ Asset", "otherAsset", 5000000)).account.id as string;
@@ -41,7 +46,7 @@ export async function seed(request: APIRequestContext, withCategory = true) {
         name: "D4 Groceries",
       })
     ).category.id as string;
-    await call(request, "PATCH", `/api/v1/budgets/${plan}/months/${MONTH}/categories/${category}`, {
+    await call(request, "PATCH", `/api/v1/budgets/${plan}/months/${month}/categories/${category}`, {
       assigned: 200000,
     });
   }

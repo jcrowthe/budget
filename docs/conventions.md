@@ -188,3 +188,14 @@ not in. `WORKER_CLOCK=<ISO date>` overrides it for a manual run, e.g.
 `WORKER_CLOCK=2027-01-15T12:00:00Z vitest run --project worker-clock`. When a test fails only in `worker-clock`,
 make it independent of the real month, or, if its fixtures are a fixed month by design and the code under test
 reads the clock, call `pinClock("2026-11-15T12:00:00Z")` (`test/clock.ts`) at the top of the file.
+
+## E2E specs and the clock
+
+An e2e spec whose numbers depend on "today" or "this month" must not read the wall clock: Node, the browser and the
+worker each read their own, so a run that crosses midnight UTC or a month end, or a Node and browser time zone that
+differ, makes them disagree (the D11b gate failures). Pin the page with `pinClock(page)` from `e2e/support/clock.ts`
+(fixed at `PINNED_DAY`), derive every seeded date from that constant (`PINNED_DAY`, `monthAt()`, `seed(request, true,
+PINNED_DAY)`), never call `new Date()` or `Date.now()` without an argument, and send `?today=${PINNED_DAY}` on API
+calls that default to the server's clock. `bash e2e/support/clock-check.sh` runs the five date-dependent specs with
+Node's clock forced to mid-month, 23:59:30Z on a year's last day and 00:00:30Z on the 1st; add a new date-dependent
+spec to its list. A worker test with random ids must not depend on their sort order: make the order explicit.
