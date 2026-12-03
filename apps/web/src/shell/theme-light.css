@@ -389,6 +389,17 @@
   background: var(--buttonPrimaryBackgroundActive); /* shell/manage-connections.css:303 */
 }
 
+/* Primary fills the first pass missed: a label that is inherited, or a fill with no label of its own. */
+:root.theme-light .entry-button.is-primary:not(:disabled),
+:root.theme-light .primary:not(:disabled),
+:root.theme-light .recent-move-avatar,
+:root.theme-light .attention-banner:hover {
+  color: var(--buttonPrimaryLabel); /* see the docs list */
+}
+:root.theme-light .primary.large:not(:disabled):hover {
+  background: var(--buttonPrimaryBackgroundActive); /* global.css:733 */
+}
+
 /*
  * Surface roles. The source draws the page header, the grid toolbar and every card on --backgroundPrimary (white),
  * and the right panel and the Manage Payees detail pane on --backgroundSecondary (warm off-white). These sheets use
@@ -415,4 +426,7 @@
 :root.theme-light .mp-card,
 :root.theme-light .dialog.display-options .do-card {
   background: var(--backgroundPrimary); /* manage-payees.css:272, display-options.css:61 */
+}
+:root.theme-light .dialog.display-options .do-card:hover {
+  background: var(--menuHover); /* display-options.css:64 */
 }

@@ -150,6 +150,10 @@ Label (`color: var(--buttonPrimaryLabel)`):
 - `.dialog :is(.dialog-footer, .account-modal-footer) button.primary` · shell/global.css:404
 - `.manage-connections .mc-banner[data-kind="reauthorize"] button` · shell/manage-connections.css:298
 - `.manage-connections .mc-banner[data-kind="reauthorize"] button:hover:not(:disabled)` · shell/manage-connections.css:303
+- `.entry-button.is-primary` (inherited label) · register/entry.css:109
+- `.primary` (the plain global button; inherited label) · shell/global.css:495
+- `.recent-move-avatar` · plan/recent-moves/recent-moves.css:127
+- `.attention-banner:hover` · register/register.css:972
 
 Hover fill (`background: var(--buttonPrimaryBackgroundActive)`):
 

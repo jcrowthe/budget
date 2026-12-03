@@ -565,3 +565,26 @@ test("light palette: surfaces and primary button follow the source values", asyn
   await cancel(page);
   await apiCall(request, "DELETE", `/api/v1/budgets/${p.plan}`);
 });
+
+test("light palette: the register entry Save reads on the primary fill, and a Display Options card still shows its hover", async ({
+  page,
+  request,
+}) => {
+  await goLight(request);
+  const s = await seedRegister(request);
+  await page.goto(`/${s.plan}/accounts/${s.checking}`);
+  await expect(html(page)).toHaveClass(/\btheme-light\b/);
+  await page.getByRole("button", { name: "Add Transaction" }).click();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  expect(await css(save, "background-color")).toBe("rgb(84, 91, 254)");
+  expect(await css(save, "color")).toBe("rgb(255, 255, 255)");
+  await expectContrast(save);
+  await apiCall(request, "DELETE", `/api/v1/budgets/${s.plan}`);
+  await openPlan(page);
+  await openDialog(page);
+  const c = dialog(page).locator("label.do-card").first();
+  await page.mouse.move(5, 5);
+  const rest = await css(c, "background-color");
+  await c.hover();
+  await expect.poll(() => css(c, "background-color")).not.toBe(rest);
+});
