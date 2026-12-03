@@ -105,7 +105,7 @@ test("3 reopening a note puts the caret at the end, so typing appends", async ({
   await expect(field(page)).toHaveValue(`${NOTE} more`);
   await page.keyboard.press("Enter");
   await expect(noteButton(page)).toHaveText(`${NOTE} more`);
-  expect(await apiNote(request, id, M)).toBe(`${NOTE} more`);
+  await expect.poll(() => apiNote(request, id, M)).toBe(`${NOTE} more`);
 });
 
 test("4 a month read started while the note PATCH is pending never shows the old note", async ({
