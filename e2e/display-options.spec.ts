@@ -556,6 +556,7 @@ test("light palette: surfaces and primary button follow the source values", asyn
   await expectContrast(done);
   await done.click();
   // The same button in Display Options.
+  await openPlan(page);
   await openDialog(page);
   const apply = dialog(page).getByRole("button", { name: "Apply", exact: true });
   expect(await css(apply, "background-color")).toBe("rgb(84, 91, 254)");
