@@ -108,7 +108,7 @@ Tools: 89 today, 94 after. Exact words in the spec.
   `invalidatePayeeViews(qc, b)` invalidates `payees`, `transactions`, `scheduled-transactions`, `category-activity`,
   `report-transactions`, `payee-transactions` for that plan: mounted queries refetch once; no reload.
 - **Frame** (`apps/web/src/payees/`): portal modal `Manage Payees` with `Close` ✕; left pane search, windowed list,
-  pinned `Select N Unused Payees` link (hidden at 0; position not compared); right pane the edit pane; footer `Undo`
+  `Select N Unused Payees` link as the last row of the scrolling list (shown from 2 unused payees); right pane the edit pane; footer `Undo`
   and `Redo` on the left (EXF-510 AC10, built: see item 14), primary `Done` on the right. Tab cycles
   inside; Escape closes; handled in a **window** capture listener so the register's and the split dialog's document
   listeners never see them. Focus returns to the opener. Own hook; nothing imported from `plan/`, `reflect/`,
@@ -172,7 +172,8 @@ replacement stays refused with 422.
 4. ~~A draft row whose picked payee is deleted in the dialog is refused on Save (`Payee not found in this plan`)~~ Built
    (EXF-882): the dialog notes each delete's replacement (`payees/deleted-payees.ts`) before sending it. When the payees
    list no longer has the open row's payee, the row (and each split line) takes the replacement, or is cleared when none was
-   chosen or the payee went another way (a combine, another tab). A save still refused with `Payee not found in this plan` is
+   chosen or the payee went another way (another tab). A combine records the survivor as the replacement of every other
+   selected payee (`combine-card.tsx`), so the row follows it too. A save still refused with `Payee not found in this plan` is
    shown under the payee field (or the split line's), and leaves when the payee changes. No API change.
    `e2e/payee-deleted-draft.spec.ts`.
 
@@ -212,7 +213,7 @@ payees `ZZ Phone Co`, `XX PHONECO 99`, `ZZ Cafe A` (3 transactions), `ZZ Cafe B`
     Select a new payee for these transactions.` The select starts at `[No Payee]` and lists no `Transfer :` entry.
     `Cancel` brings the buttons back. Choose `ZZ Cafe B`, then `Delete`: the register shows `ZZ Cafe B` on those three rows,
     and `ZZ Cafe B` shows `Show 5 Transactions`. Deleting with `[No Payee]` leaves the payee cell empty. (AC8)
-12. **Select unused.** With the seed the link reads `Select 1 Unused Payee`; clicking it ticks `ZZ Unused` alone (`Payees (1)`). After a payee `ZZ Spare` is added through a transaction that is then deleted, it reads `Select 2 Unused Payees` and ticks both. With `Spare` in the search it reads `Select 1 Unused Payee`. (AC9)
+12. **Select unused.** With the seed (one unused payee) there is no link. After a payee `ZZ Spare` is added through a transaction that is then deleted, the list's last row reads `Select 2 Unused Payees` and ticks both. With `Spare` in the search there is no link again. (AC9)
 13. **Several selected.** Tick three payees: `3 Payees Selected`, the three names, `Hide All` and `Delete All`. `Hide All`
     moves all three to `Hidden Payees`. `Delete All` on a set with transactions shows the `New payee` section with the summed
     count, and a button reads `Delete All`. (AC9, scope note 1)
@@ -277,3 +278,23 @@ migrations: 0
 ## The register follows a change made while it loads
 
 `invalidatePayeeViews` cancels the payee views' queries before it invalidates them (`refetchAfterWrite`, `apps/web/src/api/refetch-after-write.ts`). A plain invalidate joins a first load still in flight, which was answered before the write, so its stale list would land and nothing would refetch it. Proven by `e2e/manage-payees-register.spec.ts` (transactions GET held 1.5 s; delete and rename).
+
+## Look decisions (EXF-882 item 4)
+
+From a read-only comparison of the dialog with the source, dark and light, at 1440x900. The frame already matched (dialog,
+header, footer, left pane width, row height, card frames, dark colours); these were the differences. Colours come from tokens.
+
+- Footer `Undo` / `Redo`: an icon and the ghost-button look (blue label, no fill); disabled uses `--labelTertiary`.
+- `Show N Transactions` is a link-style button (`.mp-link`); the Payee Name card spaces it 12px under the field.
+- A mouse click on a list row shows only the ticked box. The active row's ring shows only after a key press in the list
+  (`.is-keyboard`); the list's own `:focus-visible` ring stays.
+- The list scrolls with a themed scrollbar (`scrollbar-color`, `color-scheme`); `Select N Unused Payees` is its last row.
+- Categorization: 20px custom radios, 12px between options; the current default category is bold, on its own line.
+- Renaming: the gear follows the title (12px, grey); the `+` button is outlined; the rule-type dropdown is 84px wide.
+- Searching lists matches in every group, collapsed or not (the chevron shows the group open while a search is typed).
+  Hidden Payees still opens collapsed. Typing a search keeps ticked payees.
+- Minor: the list starts under the search box with no gap; search icon 14px, chevrons 10px; Hide / Delete text 16px.
+- Kept as the clone's own: the empty-state drawing, the `Budget` wording, the keyboard handling.
+- The light palette differs from the source app-wide (EXF-472), so it is out of scope here.
+- Checked by `e2e/manage-payees-look.spec.ts` (computed styles, DOM order) and `manage-payees.spec.ts` cases 12 and the
+  collapsed-group search.

@@ -1,10 +1,10 @@
-import { manageGroups, NO_PAYEES, type Payee, unusedIds, unusedLabel } from "@budget/schema/payees";
+import { manageGroups, NO_PAYEES, type Payee, unusedIds } from "@budget/schema/payees";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
 import { invalidatePayeeViews, usePayees } from "../api/payees";
-import { SearchIcon } from "../register/icons";
+import { RedoIcon, SearchIcon, UndoIcon } from "../register/icons";
 import { CloseIcon } from "../shell/icons";
 import { mark, type Scope } from "../undo/store";
 import { useUndo } from "../undo/useUndo";
@@ -127,7 +127,7 @@ export function ManagePayeesDialog({
       <div className="mp-body">
         <div className="mp-left-pane">
           <div className={`mp-search${text !== "" ? " has-clear-button" : ""}`}>
-            <SearchIcon className="mp-search-icon" width={16} height={16} />
+            <SearchIcon className="mp-search-icon" width={14} height={14} />
             <input
               ref={search}
               type="text"
@@ -177,15 +177,11 @@ export function ManagePayeesDialog({
               active={active}
               showHidden={anyHidden}
               onActive={setActive}
+              searching={text.trim() !== ""}
+              unused={unused}
+              onSelectUnused={() => setSelected(unused)}
             />
           )}
-          {unused.length > 0 ? (
-            <div className="mp-unused">
-              <button type="button" className="mp-link" onClick={() => setSelected(unused)}>
-                {unusedLabel(unused.length)}
-              </button>
-            </div>
-          ) : null}
         </div>
         <div className="mp-main">
           <EditPane
@@ -206,18 +202,20 @@ export function ManagePayeesDialog({
         <div className="mp-undo">
           <button
             type="button"
-            className="mp-button secondary"
+            className="mp-button mp-ghost"
             disabled={!canUndo || running}
             onClick={() => runStep(undo)}
           >
+            <UndoIcon aria-hidden="true" />
             Undo
           </button>
           <button
             type="button"
-            className="mp-button secondary"
+            className="mp-button mp-ghost"
             disabled={!canRedo || running}
             onClick={() => runStep(redo)}
           >
+            <RedoIcon aria-hidden="true" />
             Redo
           </button>
         </div>

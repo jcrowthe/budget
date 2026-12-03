@@ -66,8 +66,8 @@ export function RenamingCard({
   return (
     <div className="mp-card mp-rules">
       <h2 className="mp-rules-heading">
-        <GearIcon />
         {RENAMING.title}
+        <GearIcon className="mp-rules-gear" width={12} height={12} />
       </h2>
       <div className="mp-card-body">
         <p className="mp-rules-intro">{RENAMING.intro}</p>
