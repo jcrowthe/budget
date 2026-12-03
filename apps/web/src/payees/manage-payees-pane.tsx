@@ -16,6 +16,7 @@ import { ApiError } from "../api/client";
 import { bulkPayees, deletePayee, invalidatePayeeViews, updatePayee } from "../api/payees";
 import { CategorizationCard } from "./categorization-card";
 import { CombineCard } from "./combine-card";
+import { rememberDeletedPayees } from "./deleted-payees";
 import { NewPayeeSection } from "./manage-payees-delete";
 import { PayeesIllustration } from "./manage-payees-illustration";
 import { RenamingCard } from "./rename-rules-card";
@@ -77,6 +78,12 @@ export function EditPane({
     run(
       async () => {
         const first = selected[0];
+        // Noted before the call: an open draft row that holds one of these learns where it went (EXF-882).
+        // (A delete that fails leaves the payees listed, and the note is never read.)
+        rememberDeletedPayees(
+          selected.map((p) => p.id),
+          replacementId,
+        );
         if (selected.length === 1 && first) await deletePayee(budgetId, first.id, replacementId);
         else
           await bulkPayees(budgetId, {

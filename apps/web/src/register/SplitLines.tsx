@@ -17,6 +17,7 @@ export function SplitLines({
   lines,
   total,
   payees,
+  payeeError,
   month,
   lead,
   showCategory,
@@ -29,6 +30,8 @@ export function SplitLines({
   /** The parent's amount (signed milliunits). */
   total: number;
   payees: Payee[];
+  /** A refusal of one line's payee, shown at that line's payee field. */
+  payeeError?: { line: number; text: string } | null;
   month: MonthDetail | undefined;
   lead: number;
   showCategory: boolean;
@@ -66,6 +69,7 @@ export function SplitLines({
               payees={payees}
               value={l.payee}
               transfers={false}
+              error={payeeError?.line === i ? payeeError.text : null}
               onChange={(payee) => onChange(i, { payee })}
               onPicked={(p) => {
                 const c = rememberedCategory(p);

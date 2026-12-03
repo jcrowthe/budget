@@ -1,6 +1,6 @@
 import type { Account } from "@budget/schema/accounts";
 import { paymentDisplay, transferEntryLabel } from "@budget/schema/card-payments";
-import type { Payee } from "@budget/schema/payees";
+import { PAYEE_ERRORS, type Payee } from "@budget/schema/payees";
 import { savesAsScheduled } from "@budget/schema/recurrence";
 import {
   EDIT_NOT_SCHEDULED,
@@ -23,6 +23,7 @@ import { useMonth } from "../api/months";
 import { usePayees } from "../api/payees";
 import { useCreateScheduled, useUpdateScheduled } from "../api/scheduledTransactions";
 import { useEnterPending, useSaveTransaction } from "../api/transactions";
+import { followDeletedPayees } from "../payees/deleted-payees";
 import { usePlanFormatter } from "../shell/plan-formats-context";
 import { AccountField } from "./AccountField";
 import { AmountField } from "./AmountField";
@@ -148,7 +149,28 @@ export function EntryRow({
   const createScheduled = useCreateScheduled(budgetId);
   const updateScheduled = useUpdateScheduled(budgetId);
   const isScheduledEdit = mode === "editScheduled";
-  const patch = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
+  const [payeeError, setPayeeError] = useState<{ line: number | null; text: string } | null>(null);
+  const patch = (p: Partial<Draft>) => {
+    if ("payee" in p) setPayeeError((e) => (e?.line === null ? null : e));
+    setDraft((d) => ({ ...d, ...p }));
+  };
+  // A payee deleted in Manage Payees while this row is open: the row takes its replacement, or none (EXF-882).
+  useEffect(() => {
+    const list = payeesQ.data;
+    if (list) setDraft((d) => followDeletedPayees(d, list));
+  }, [payeesQ.data]);
+  /** A save refused because a payee is gone: say so at the payee field instead of in the bar. */
+  const refused = (e: Error, lead: string, d: Draft) => {
+    if (!(e instanceof ApiError) || e.detail !== PAYEE_ERRORS.unknown) {
+      setMessage(`${lead} ${e.message}`);
+      return;
+    }
+    const line = d.payee.id ? null : (d.lines?.findIndex((l) => l.payee.id) ?? -1);
+    setPayeeError({
+      line: line === null || line < 0 ? null : line,
+      text: "This payee no longer exists. Choose another payee, or clear the field.",
+    });
+  };
 
   const monthOf = `${(draft.lastDate || today).slice(0, 7)}-01`;
   const monthQ = useMonth(budgetId, monthOf);
@@ -176,11 +198,13 @@ export function EntryRow({
       ? { id: null, name: transferEntryLabel(chosen, transferAccount) }
       : draft.payee;
   const isSplit = draft.lines !== null;
-  const patchLine = (i: number, p: Partial<LineDraft>) =>
+  const patchLine = (i: number, p: Partial<LineDraft>) => {
+    if ("payee" in p) setPayeeError((e) => (e?.line === i ? null : e));
     setDraft((d) => ({
       ...d,
       lines: d.lines ? d.lines.map((l, j) => (j === i ? { ...l, ...p } : l)) : d.lines,
     }));
+  };
   const startSplitting = () =>
     setDraft((d) => ({ ...d, category: { kind: "none" }, lines: [emptyLine(), emptyLine()] }));
   const addLine = () => {
@@ -245,6 +269,7 @@ export function EntryRow({
       }
     }
     setMessage(null);
+    setPayeeError(null);
     const accountId = account?.id ?? (d.accountId as string);
     const typedDate = fmt.parseDate(d.dateText, today) as string;
     if (mode === "add" && savesAsScheduled(typedDate, d.frequency, today)) {
@@ -252,7 +277,7 @@ export function EntryRow({
       saving.current = true;
       createScheduled.mutate(draftToScheduledCreate(d, accountId, today, fmt), {
         onSuccess: () => onSaved(next, typedDate),
-        onError: (e) => setMessage(`Couldn't save the transaction. ${e.message}`),
+        onError: (e) => refused(e, "Couldn't save the transaction.", d),
         onSettled: () => {
           saving.current = false;
         },
@@ -274,7 +299,7 @@ export function EntryRow({
         { id: scheduled.id, body },
         {
           onSuccess: () => onSaved(next, typedDate),
-          onError: (e) => setMessage(`Couldn't save the transaction. ${e.message}`),
+          onError: (e) => refused(e, "Couldn't save the transaction.", d),
           onSettled: () => {
             saving.current = false;
           },
@@ -290,7 +315,7 @@ export function EntryRow({
         { id: tx.id, body: diff as EnterNowRequest },
         {
           onSuccess: () => onSaved(next, typedDate),
-          onError: (e) => setMessage(`Couldn't enter the transaction. ${e.message}`),
+          onError: (e) => refused(e, "Couldn't enter the transaction.", d),
           onSettled: () => {
             saving.current = false;
           },
@@ -347,7 +372,7 @@ export function EntryRow({
             setAskReconciled(p);
             return;
           }
-          setMessage(`Couldn't save the transaction. ${e.message}`);
+          refused(e, "Couldn't save the transaction.", draft);
         },
         onSettled: () => {
           saving.current = false;
@@ -462,6 +487,7 @@ export function EntryRow({
             // Typing over a transfer's payee makes it a plain row again.
             onChange={(payee) => patch({ payee, transferAccountId: null })}
             onPicked={fillCategory}
+            error={payeeError?.line === null ? payeeError.text : null}
             transferLabel={transferLabel}
             onTransfer={(transferAccountId, name, label) =>
               patch({
@@ -552,6 +578,11 @@ export function EntryRow({
           lines={draft.lines}
           total={parentAmount}
           payees={payeesQ.data ?? []}
+          payeeError={
+            payeeError && payeeError.line !== null
+              ? { line: payeeError.line, text: payeeError.text }
+              : null
+          }
           month={monthQ.data}
           lead={
             (attentionCol ? 2 : 1) + (showFlags ? 1 : 0) + (showImages ? 1 : 0) + (plan ? 1 : 0)
