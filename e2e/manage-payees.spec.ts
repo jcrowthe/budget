@@ -462,3 +462,32 @@ test("23 Expand Transfer Payees does not move when a late payees response lands,
   await page.mouse.up();
   await expect(btn(d, "Collapse Transfer Payees")).toBeVisible();
 });
+
+test("group toggles are inert while searching: the state after clearing is the state before", async ({
+  page,
+  request,
+}) => {
+  const s = await seedPayees(request);
+  const d = await open(page, s);
+  const search = d.getByRole("textbox", { name: "Search Payees", exact: true });
+  await realClick(page, pick(d, "ZZ Cafe A"));
+  await realClick(page, btn(d, "Hide"));
+  await expect(d.getByText(/^Hidden Payees/)).toBeVisible();
+  if (await d.locator(".mp-payee.is-hidden").count())
+    await realClick(page, btn(d, "Collapse Hidden Payees"));
+  await expect(d.locator(".mp-payee.is-hidden")).toHaveCount(0);
+
+  await search.fill("Cafe");
+  // Collapsed group (Hidden Payees): shown open while searching; the toggle does nothing.
+  await expect(d.locator(".mp-payee.is-hidden .mp-name")).toHaveText(["ZZ Cafe A"]);
+  await realClick(page, btn(d, "Collapse Hidden Payees"));
+  // Expanded group (Payees): same.
+  await expect(btn(d, "Collapse Payees")).toBeVisible();
+  await realClick(page, btn(d, "Collapse Payees"));
+  await expect(btn(d, "Collapse Payees")).toBeVisible();
+  await search.fill("");
+  await expect(d.locator(".mp-payee.is-hidden")).toHaveCount(0);
+  await expect(btn(d, "Expand Hidden Payees")).toBeVisible();
+  await expect(btn(d, "Collapse Payees")).toBeVisible();
+  await expect(names(d).first()).toBeVisible();
+});
