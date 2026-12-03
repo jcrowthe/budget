@@ -15,8 +15,9 @@ export const PINNED_KEY = "202611";
 /** The pinned day at local noon, a clock-independent Date (the browser's `new Date()` is this instant). */
 export const pinnedNow = () => new Date(`${PINNED_DAY}T12:00:00`);
 
-/** Fixes the page's clock at `PINNED_DAY`, local noon. Call before the first `page.goto`. */
-export const pinClock = (page: Page) => page.clock.setFixedTime(pinnedNow());
+/** Fixes the page's clock at `PINNED_DAY` (or another `YYYY-MM-DD`), local noon. Call before the first `page.goto`. */
+export const pinClock = (page: Page, day: string = PINNED_DAY) =>
+  page.clock.setFixedTime(new Date(`${day}T12:00:00`));
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

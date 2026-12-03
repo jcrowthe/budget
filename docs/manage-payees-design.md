@@ -170,7 +170,7 @@ replacement stays refused with 422.
    PAYEE column (first; the source's column order was not checked in its app) when several are selected.
 3. After a rename, the next import with the bank's old text creates that payee again (`plaid-sync.ts:308`); EXF-467.
 4. ~~A draft row whose picked payee is deleted in the dialog is refused on Save (`Payee not found in this plan`)~~ Built
-   (EXF-882): the dialog notes each delete's replacement (`payees/deleted-payees.ts`) before sending it. When the payees
+   (EXF-882, PR 188): the dialog notes each delete's replacement (`payees/deleted-payees.ts`) before sending it. When the payees
    list no longer has the open row's payee, the row (and each split line) takes the replacement, or is cleared when none was
    chosen or the payee went another way (another tab). A combine records the survivor as the replacement of every other
    selected payee (`combine-card.tsx`), so the row follows it too. A save still refused with `Payee not found in this plan` is
@@ -279,21 +279,25 @@ migrations: 0
 
 `invalidatePayeeViews` cancels the payee views' queries before it invalidates them (`refetchAfterWrite`, `apps/web/src/api/refetch-after-write.ts`). A plain invalidate joins a first load still in flight, which was answered before the write, so its stale list would land and nothing would refetch it. Proven by `e2e/manage-payees-register.spec.ts` (transactions GET held 1.5 s; delete and rename).
 
-## Look decisions (EXF-882 item 4)
+## Look decisions (PR 191)
 
-From a read-only comparison of the dialog with the source, dark and light, at 1440x900. The frame already matched (dialog,
+PR 191, from a read-only comparison of the dialog with the source, dark and light, at 1440x900. The frame already matched (dialog,
 header, footer, left pane width, row height, card frames, dark colours); these were the differences. Colours come from tokens.
 
 - Footer `Undo` / `Redo`: an icon and the ghost-button look (blue label, no fill); disabled uses `--labelTertiary`.
 - `Show N Transactions` is a link-style button (`.mp-link`); the Payee Name card spaces it 12px under the field.
 - A mouse click on a list row shows only the ticked box. The active row's ring shows only after a key press in the list
   (`.is-keyboard`); the list's own `:focus-visible` ring stays.
-- The list scrolls with a themed scrollbar (`scrollbar-color`, `color-scheme`); `Select N Unused Payees` is its last row.
+- The list scrolls with a themed scrollbar (`scrollbar-color`, `color-scheme`); the `Select N Unused Payees` link is the list's last row, inside the list, and only from 2 or more unused payees.
 - Categorization: 20px custom radios, 12px between options; the current default category is bold, on its own line.
 - Renaming: the gear follows the title (12px, grey); the `+` button is outlined; the rule-type dropdown is 84px wide.
+- Combine remaps an open draft to the survivor (see *Found, not built* 4).
 - Searching lists matches in every group, collapsed or not (the chevron shows the group open while a search is typed).
-  Hidden Payees still opens collapsed. Typing a search keeps ticked payees.
+  Group toggles are inert while searching. Hidden Payees still opens collapsed. Typing a search keeps ticked payees
+  (kept as the source's behaviour).
 - Minor: the list starts under the search box with no gap; search icon 14px, chevrons 10px; Hide / Delete text 16px.
+- Sizes that are estimates, not measured from the source: the 84px rule-type select, 20px radios, 12px gaps, 14px search
+  icon, 10px chevrons.
 - Kept as the clone's own: the empty-state drawing, the `Budget` wording, the keyboard handling.
 - The light palette differs from the source app-wide (EXF-472), so it is out of scope here.
 - Checked by `e2e/manage-payees-look.spec.ts` (computed styles, DOM order) and `manage-payees.spec.ts` cases 12 and the

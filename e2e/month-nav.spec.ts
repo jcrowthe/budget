@@ -289,3 +289,34 @@ test("10 note popover look on an empty month", async ({ page, request }) => {
   await page.keyboard.press("Escape");
   await expect(dlg).toHaveCount(0);
 });
+
+test("11 month picker steps from December to January across the year", async ({
+  page,
+  request,
+}) => {
+  // The suite is pinned to November, so the December branch is pinned here on its own: 2026-12-20.
+  await pinClock(page, "2026-12-20");
+  const dec = "2026-12-01";
+  await page.route("**/api/v1/budgets/*/month-range", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    body.data.first_month = dec;
+    await route.fulfill({ response: res, json: body });
+  });
+  const id = await newPlan(request);
+  await page.goto(`/${id}/budget`);
+  await expect(h1(page)).toHaveText("Dec 2026");
+  await page.getByRole("button", { name: "Dec 2026" }).click();
+  const dlg = page.getByRole("dialog", { name: "Choose month" });
+  await expect(dlg.locator(".month-picker-year")).toHaveText("2026");
+  await dlg.getByRole("button", { name: "Next Year" }).click();
+  await expect(dlg.locator(".month-picker-year")).toHaveText("2027");
+  // Only January 2027 (the month after December) is allowed on the next year's page.
+  await expect(dlg.locator(".picker-month:not(:disabled)")).toHaveCount(1);
+  await dlg.getByRole("button", { name: "Jan 2027" }).click();
+  await expect(page).toHaveURL(`/${id}/budget/202701`);
+  await expect(h1(page)).toHaveText("Jan 2027");
+  await page.getByRole("button", { name: "Jan 2027" }).click();
+  await expect(dlg.locator(".month-picker-year")).toHaveText("2027");
+  await expect(dlg.getByRole("button", { name: "Jan 2027" })).toHaveClass(/is-selected/);
+});
