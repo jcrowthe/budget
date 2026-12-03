@@ -112,6 +112,8 @@
   --backgroundPrimaryElevated: #1f2038;
   --backgroundSecondaryElevated: #292b3d;
   --buttonPrimaryBackgroundActive: #7583ff;
+  /* the label on a primary fill: white in light (theme-light.css) */
+  --buttonPrimaryLabel: var(--labelPrimary);
   --buttonSecondaryBackgroundActive: #7583ff45;
   --calloutPositiveProminentBackground: #346011;
   --calloutNegativeProminentBackground: #6a1020;

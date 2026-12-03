@@ -81,21 +81,114 @@ whatever the order of the bundle). `theme-light.test.ts` fails when a colour tok
 
 | Role | Dark | Light |
 | -- | -- | -- |
-| ground (`--backgroundPrimary`) | #0c0d22 | #ffffff |
-| secondary / elevated | #15172d / #292b3d | #f3f4fa / #eceef7 |
+| ground and cards (`--backgroundPrimary`) | #0c0d22 | #ffffff |
+| panes and group rows (`--backgroundSecondary`, `-Elevated`) | #15172d / #292b3d | #f8f6f2 / #f8f6f2 |
+| lines (`--separatorStandard`, `--inputBorder`) | translucent white / #8b8da3 | #dbd7cc |
 | text (`--labelPrimary`) | #fff | #14152b |
 | secondary / tertiary text | #c4c5cf / #9b9caa | #43455c / #5b5d74 |
 | accent (`--actionPrimary`) | #7583ff | #5560f0 (links `--labelAction` #3640c7) |
-| primary button fill | #545bfe | #aab2ff, dark label |
+| primary button fill / hover | #545bfe / #7583ff | #545bfe / #464cd1, white label (`--buttonPrimaryLabel`) |
+| secondary button fill / label | rgba(84,91,254,.14) / — | rgba(84,91,254,.09) / #475afa |
 | positive (`--statusPositive`) | #77ba21 | #3d6b0c, white label (it is also a text colour) |
 | negative fill / text | #bf2e3b / #ee5867 | #e8707b, dark label / #b3202f |
 | cautious pill | #f6c91d | #f6c91d, dark label |
 
-Fills that carry a label are light or mid tones with a dark label, so a stylesheet that writes
-`color: var(--labelPrimary)` on a fill reads in both themes. Tooltips stay dark in both. New tokens:
-`--labelOnColor`, `--labelPositive`, `--labelError`, `--helpIcon`, `--separatorFaint`, `--countPill*`,
+The primary button is a saturated fill with a white label. Other fills that carry a label (callouts, pills) are light
+or mid tones with a dark label. Tooltips stay dark in both. New tokens: `--buttonPrimaryLabel` (dark value
+`var(--labelPrimary)`, so dark is unchanged; light #ffffff), `--labelOnColor`, `--labelPositive`, `--labelError`, `--helpIcon`, `--separatorFaint`, `--countPill*`,
 `--shadowTooltipLarge`, `--statusMarkHover`, `--pillCautiousOutline`, `--pillCautiousText`, `--colorScheme` and the
 theme-independent `--preview*` (the Display Options drawings).
+
+### Source reference
+
+The light values come from the source's own light theme (compared on 2026-12-03): its computed custom
+properties on `html` and `body` (the clone's token names are the source's), and the computed colours of equivalent
+elements on four screens at 1440×900: the Plan, an account register, Manage Payees and Display Options. Light was
+read without saving anything: the dark class was removed from `<body>` in one tab, nothing else changed. Changed to
+the source's value: `--backgroundSecondary` and `-Elevated` #f8f6f2, `--separatorStandard` and `--inputBorder`
+#dbd7cc, `--inputBackground` #ffffff, `--borderSubtle` rgba(0,0,0,.1), `--overlay` rgba(0,0,0,.1), `--shadowMenu`
+0 16px 64px rgba(0,0,0,.2), `--buttonPrimaryBackground` #545bfe, `--buttonPrimaryBackgroundActive` #464cd1, the
+secondary button fill (.09, hover .13) and label #475afa. Left on purpose: text colours (`--labelSecondary`,
+`--labelTertiary`, … keep their contrast-checked EXF-472 values), `--sidebarBackground` (the source's sidebar is a dark
+navy in light; the clone's light sidebar is light, so every sidebar label would change), status and callout colours,
+`--backgroundTertiary` (the source's dialogs and menus are white, which Tertiary already is here), `--actionPrimary`
+(an accent and link colour here; the source's hover fill is `--buttonPrimaryBackgroundActive`, which the overrides below use).
+
+### Primary label overrides
+
+Component sheets write the label of a primary fill as `color: var(--labelPrimary)` and the hover fill as
+`background: var(--actionPrimary)`. Those sheets belong to other units, so `theme-light.css` overrides them by
+selector (with `:not(:disabled)`, so disabled colours stay). A disabled primary whose only disabled style is an
+opacity (`.primary` outside dialogs, except `.primary.large`; `.acct-reconcile`, `.acct-connection-button`,
+`.popover-button.is-primary`, `.status-popup-button`, `.entry-button.is-primary`) keeps the white label too, so it
+reads as the same button faded, as in the dark theme. Dialogs keep `--buttonDisabledBackground`/`-Label`. Follow-up for the owners: use `--buttonPrimaryLabel`
+and `--buttonPrimaryBackgroundActive` in the rule, then delete the override.
+
+Label (`color: var(--buttonPrimaryLabel)`):
+
+- `.acct-reconcile` · account/account-header.css:92
+- `.acct-connection-button` · account/connection-status-strip.css:24
+- `.reconcile-buttons .primary` · account/reconcile.css:81
+- `.reconcile-diff-foot .primary` · account/reconcile.css:125
+- `.reconcile-bar-buttons .primary` · account/reconcile.css:234
+- `.file-import-save` · file-import/file-import.css:167
+- `.mp-button` · payees/manage-payees.css:361
+- `.ctbm-btn.is-primary` · plan/panel/cost-to-be-me.css:41
+- `.loan-paired-actions .loan-paired-record` · plan/panel/loan-paired.css:55
+- `.target-assign` · plan/panel/target.css:113
+- `.target-save` · plan/panel/target.css:370
+- `.calendar-day.is-selected` · plan/panel/target.css:510
+- `.popover-button.is-primary` · plan/plan-grid.css:798
+- `.picker-month.is-selected` · plan/plan-header.css:191
+- `.month-note-ok` · plan/plan-header.css:231
+- `.month-grid-months button[aria-pressed="true"]` · reflect/reflect.css:378
+- `.reflect-btn.primary` · reflect/reflect.css:401
+- `.calendar-day.is-selected` · register/entry.css:238
+- `.view-pill:hover` · register/register-view.css:44
+- `.view-pill.is-active` · register/register-view.css:48
+- `.view-actions .primary` · register/register-view.css:146
+- `.attention-banner-view` · register/register.css:986
+- `.bulk-item.approval-button` · register/register.css:1016
+- `.status-popup-button` · shell/connection-status.css:92
+- `.dialog :is(.dialog-footer, .account-modal-footer) button.primary` · shell/global.css:404
+- `.manage-connections .mc-banner[data-kind="reauthorize"] button` · shell/manage-connections.css:298
+- `.manage-connections .mc-banner[data-kind="reauthorize"] button:hover:not(:disabled)` · shell/manage-connections.css:303
+- `.entry-button.is-primary` (inherited label) · register/entry.css:109
+- `.primary` (the plain global button; inherited label) · shell/global.css:495
+- `.recent-move-avatar` · plan/recent-moves/recent-moves.css:127
+- `.attention-banner:hover` · register/register.css:972
+
+Hover fill (`background: var(--buttonPrimaryBackgroundActive)`):
+
+- `.acct-reconcile:hover` · account/account-header.css:97
+- `.acct-connection-button:hover:not(:disabled)` · account/connection-status-strip.css:39
+- `.acct-connection-strip[data-actionable="true"]:hover .acct-connection-button:not(.secondary):not(:disabled)` · account/connection-status-strip.css:84
+- `.file-import-save:hover` · file-import/file-import.css:179
+- `.mp-button.mp-primary:hover:not(:disabled)` · payees/manage-payees.css:415
+- `.ctbm-btn.is-primary:hover:not(:disabled)` · plan/panel/cost-to-be-me.css:45
+- `.loan-paired-actions .loan-paired-record:hover:not(:disabled)` · plan/panel/loan-paired.css:59
+- `.picker-month.is-selected:hover:not(:disabled)` · plan/plan-header.css:195
+- `.view-actions .primary:hover` · register/register-view.css:154
+- `.status-popup-button:hover:not(:disabled)` · shell/connection-status.css:105
+- `.dialog :is(.dialog-footer, .account-modal-footer) button.primary:hover:not(:disabled)` · shell/global.css:422
+- `.primary.large:not(:disabled):hover` · shell/global.css:733
+- `.manage-connections .mc-banner[data-kind="reauthorize"] button:hover:not(:disabled)` · shell/manage-connections.css:303
+
+Selected month and calendar-day pills, `.view-pill` and the Reflect month buttons share the primary fill, so they take
+the white label too (not measured in the source).
+
+### Structural differences (follow-ups)
+
+The source draws the header band, the grid toolbar and every card on white and its panes on the warm off-white. These
+sheets use `--backgroundSecondary` for the cards, so `theme-light.css` swaps the roles by selector for the Plan header
+and toolbar, the right panel and its cards, the register header, the Manage Payees pane and cards and the Display
+Options cards ("Surface roles" block). Still to do in the component sheets, then delete the block:
+
+- cards on `--backgroundSecondary` elsewhere take the warm off-white and not white (Reflect, loans, plan import,
+  reconcile, edit account, views, plans list);
+- Manage Payees' search box shows the active border while it has focus on open; the source's focused state was not read;
+- the sidebar is light in the clone and dark navy in the source;
+- text colours are the clone's darker, contrast-checked values.
 
 ### Variables of units closed to this Build, overridden from theme-light.css
 

@@ -3,9 +3,11 @@
  * `:root.theme-light` (specificity 0,2,0) beats every `:root` declaration, including a property a Build
  * temporarily declares in its own file (docs/conventions.md, step 9), whatever the order of the bundle. The dark values are the tokens themselves and are never edited here.
  *
- * The system: the ground is white, text is a deep indigo-black, the accent is indigo. Fills that carry a label
- * (buttons, callouts, pills) are light or mid tones with a dark label, so a stylesheet that writes
- * `color: var(--labelPrimary)` on a fill reads in both themes. Text colours are checked at 4.5:1 or better
+ * The system (values taken from the source's light theme, docs/display-options-design.md): the ground and the cards
+ * are white, the panes (the right panel, the Manage Payees detail pane) and the group rows are a warm off-white
+ * (--backgroundSecondary), lines are a warm grey, text is a deep indigo-black and the accent is indigo. The primary
+ * button is a saturated indigo fill with a white label (--buttonPrimaryLabel); other fills that carry a label
+ * (callouts, pills) are light or mid tones with a dark label. Text colours are checked at 4.5:1 or better
  * (e2e/display-options.spec.ts, "light contrast"). Tooltips stay dark in both themes.
  * Not here, because they are the same in every theme: the --preview* tokens and --bankLogoFallback*.
  */
@@ -14,10 +16,10 @@
 
   /* grounds */
   --backgroundPrimary: #ffffff;
-  --backgroundSecondary: #f3f4fa;
+  --backgroundSecondary: #f8f6f2;
   --backgroundTertiary: #ffffff;
   --backgroundPrimaryElevated: #ffffff;
-  --backgroundSecondaryElevated: #eceef7;
+  --backgroundSecondaryElevated: #f8f6f2;
   --sidebarBackground: #eef0f8;
   --sidebarHover: #e0e4f4;
   --sidebarActive: #d3d9f7;
@@ -46,12 +48,13 @@
   --actionPrimaryActive: #3640c7;
   --actionPrimaryDisabled: #aeb3ee;
   --actionSecondary: #e4e6f0;
-  --buttonPrimaryBackground: #aab2ff;
-  --buttonPrimaryBackgroundActive: #8f99ff;
-  --buttonSecondaryBackground: rgba(85, 96, 240, 0.14);
-  --buttonSecondaryBackgroundHover: rgba(85, 96, 240, 0.24);
-  --buttonSecondaryBackgroundActive: rgba(85, 96, 240, 0.24);
-  --buttonSecondaryLabel: #2a31a8;
+  --buttonPrimaryBackground: #545bfe;
+  --buttonPrimaryLabel: #ffffff;
+  --buttonPrimaryBackgroundActive: #464cd1;
+  --buttonSecondaryBackground: rgba(84, 91, 254, 0.09);
+  --buttonSecondaryBackgroundHover: rgba(84, 91, 254, 0.13);
+  --buttonSecondaryBackgroundActive: rgba(84, 91, 254, 0.13);
+  --buttonSecondaryLabel: #475afa;
   --buttonGhostLabel: #3640c7;
   --buttonDestructiveBackground: #f7c1c6;
   --buttonDestructiveBackgroundActive: #f2a0a8;
@@ -64,20 +67,20 @@
   --autoAssignButtonBackgroundHover: rgba(230, 232, 242, 0.95);
 
   /* inputs and lines */
-  --inputBackground: #e6e8f2;
-  --inputBorder: #8b8da3;
+  --inputBackground: #ffffff;
+  --inputBorder: #dbd7cc;
   --inputBorderActive: #5560f0;
   --inputBorderSubtle: #cfd2e3;
   --iconFillSecondary: #6d6f86;
-  --borderSubtle: rgba(20, 21, 43, 0.1);
-  --separatorStandard: rgba(20, 21, 43, 0.14);
+  --borderSubtle: rgba(0, 0, 0, 0.1);
+  --separatorStandard: #dbd7cc;
   --separatorFaint: rgba(20, 21, 43, 0.12);
   --segmentedTrack: rgba(20, 21, 43, 0.1);
   --switchOffTrack: rgba(20, 21, 43, 0.2);
   --keyCapBackground: rgba(20, 21, 43, 0.08);
-  --shadowMenu: 0 16px 48px rgba(20, 21, 43, 0.18);
+  --shadowMenu: 0 16px 64px rgba(0, 0, 0, 0.2);
   --shadowTooltipLarge: 0 10px 20px rgba(20, 21, 43, 0.18);
-  --overlay: rgba(20, 21, 43, 0.4);
+  --overlay: rgba(0, 0, 0, 0.1);
   --scrimCardHover: rgba(20, 21, 43, 0.66);
   --helpIcon: #4048d9;
   --helpboxBackground: rgba(85, 96, 240, 0.12);
@@ -244,4 +247,194 @@
 }
 :root.theme-light .bulk-item[aria-disabled="true"] kbd {
   background: var(--keyCapBackground); /* register.css:661 */
+}
+
+/*
+ * The primary button. The source's light primary is a saturated fill (--buttonPrimaryBackground) with a white label,
+ * and the hover fill is --buttonPrimaryBackgroundActive. The component sheets below write the label as
+ * `--labelPrimary` (a dark ink in the light theme) and the hover fill as `--actionPrimary`, so the light theme
+ * overrides each of them by its selector. Follow-up for the owners: use --buttonPrimaryLabel and
+ * --buttonPrimaryBackgroundActive in the source file, then delete the override
+ * (docs/display-options-design.md, "Primary label overrides"). `:not(:disabled)` keeps the disabled colours.
+ */
+:root.theme-light .acct-reconcile:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* account/account-header.css:92 */
+}
+:root.theme-light .acct-connection-button:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* account/connection-status-strip.css:24 */
+}
+:root.theme-light .reconcile-buttons .primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* account/reconcile.css:81 */
+}
+:root.theme-light .reconcile-diff-foot .primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* account/reconcile.css:125 */
+}
+:root.theme-light .reconcile-bar-buttons .primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* account/reconcile.css:234 */
+}
+:root.theme-light .file-import-save:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* file-import/file-import.css:167 */
+}
+:root.theme-light .mp-button:not(.secondary):not(.destructive):not(.mp-ghost):not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* payees/manage-payees.css:361 */
+}
+:root.theme-light .ctbm-btn.is-primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/panel/cost-to-be-me.css:41 */
+}
+:root.theme-light .loan-paired-actions .loan-paired-record:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/panel/loan-paired.css:55 */
+}
+:root.theme-light .target-assign:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/panel/target.css:113 */
+}
+:root.theme-light .target-save:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/panel/target.css:370 */
+}
+:root.theme-light .calendar-day.is-selected:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/panel/target.css:510 */
+}
+:root.theme-light .popover-button.is-primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/plan-grid.css:798 */
+}
+:root.theme-light .picker-month.is-selected:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/plan-header.css:191 */
+}
+:root.theme-light .month-note-ok:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* plan/plan-header.css:231 */
+}
+:root.theme-light .month-grid-months button[aria-pressed="true"]:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* reflect/reflect.css:378 */
+}
+:root.theme-light .reflect-btn.primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* reflect/reflect.css:401 */
+}
+:root.theme-light .view-pill:hover:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* register/register-view.css:44 */
+}
+:root.theme-light .view-pill.is-active:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* register/register-view.css:48 */
+}
+:root.theme-light .view-actions .primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* register/register-view.css:146 */
+}
+:root.theme-light .attention-banner-view:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* register/register.css:986 */
+}
+:root.theme-light .bulk-item.approval-button:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* register/register.css:1016 */
+}
+:root.theme-light .status-popup-button:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* shell/connection-status.css:92 */
+}
+:root.theme-light .dialog :is(.dialog-footer, .account-modal-footer) button.primary:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* shell/global.css:404 */
+}
+:root.theme-light .manage-connections .mc-banner[data-kind="reauthorize"] button:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* shell/manage-connections.css:298 */
+}
+:root.theme-light
+  .manage-connections
+  .mc-banner[data-kind="reauthorize"]
+  button:hover:not(:disabled) {
+  color: var(--buttonPrimaryLabel); /* shell/manage-connections.css:303 */
+}
+:root.theme-light .acct-reconcile:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* account/account-header.css:97 */
+}
+:root.theme-light .acct-connection-button:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* account/connection-status-strip.css:39 */
+}
+:root.theme-light
+  .acct-connection-strip[data-actionable="true"]:hover
+  .acct-connection-button:not(.secondary):not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* account/connection-status-strip.css:84 */
+}
+:root.theme-light .file-import-save:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* file-import/file-import.css:179 */
+}
+:root.theme-light .mp-button.mp-primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* payees/manage-payees.css:415 */
+}
+:root.theme-light .ctbm-btn.is-primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* plan/panel/cost-to-be-me.css:45 */
+}
+:root.theme-light .loan-paired-actions .loan-paired-record:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* plan/panel/loan-paired.css:59 */
+}
+:root.theme-light .picker-month.is-selected:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* plan/plan-header.css:195 */
+}
+:root.theme-light .view-actions .primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* register/register-view.css:154 */
+}
+:root.theme-light .status-popup-button:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* shell/connection-status.css:105 */
+}
+:root.theme-light
+  .dialog
+  :is(.dialog-footer, .account-modal-footer)
+  button.primary:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* shell/global.css:422 */
+}
+:root.theme-light .primary.large:not(:disabled):hover {
+  background: var(--buttonPrimaryBackgroundActive); /* shell/global.css:733 */
+}
+:root.theme-light
+  .manage-connections
+  .mc-banner[data-kind="reauthorize"]
+  button:hover:not(:disabled) {
+  background: var(--buttonPrimaryBackgroundActive); /* shell/manage-connections.css:303 */
+}
+
+/* Primary fills the first pass missed: a label that is inherited, or a fill with no label of its own. */
+:root.theme-light .entry-button.is-primary:not(:disabled),
+:root.theme-light .primary:not(:disabled),
+:root.theme-light .recent-move-avatar,
+:root.theme-light .attention-banner:hover {
+  color: var(--buttonPrimaryLabel); /* see the docs list */
+}
+
+/*
+ * A disabled primary that fades (opacity, no colours of its own) keeps the white label, so it reads as the same
+ * button faded, as in the dark theme, not as an ink label on a pale fill. Dialogs and `.primary.large` have their
+ * own disabled colours (global.css:444, :728) and are left out.
+ */
+:root.theme-light .primary:disabled:not(.large):not(.dialog *),
+:root.theme-light .acct-reconcile:disabled,
+:root.theme-light .acct-connection-button:disabled,
+:root.theme-light .popover-button.is-primary:disabled,
+:root.theme-light .status-popup-button:disabled,
+:root.theme-light .entry-button.is-primary:disabled {
+  color: var(--buttonPrimaryLabel); /* opacity-only disabled states, see above */
+}
+
+/*
+ * Surface roles. The source draws the page header, the grid toolbar and every card on --backgroundPrimary (white),
+ * and the right panel and the Manage Payees detail pane on --backgroundSecondary (warm off-white). These sheets use
+ * the two the other way round, so the light theme swaps them by selector for the screens compared (the Plan,
+ * a register, Manage Payees, Display Options). Other cards that sit on --backgroundSecondary (Reflect, loans,
+ * imports) only take the new colour and are a follow-up (docs/display-options-design.md, "Structural differences").
+ */
+:root.theme-light .page-header.plan,
+:root.theme-light .grid-toolbar {
+  background: var(--backgroundPrimary); /* global.css:274, plan-grid.css:42 */
+}
+:root.theme-light .acct-head {
+  background: var(--backgroundPrimary); /* account-header.css:3 */
+}
+:root.theme-light .plan-inspector {
+  background: var(--backgroundSecondary); /* plan-panel.css:5, the pane the cards sit on */
+}
+:root.theme-light .panel-card {
+  background: var(--backgroundPrimary); /* plan-panel.css:67 */
+}
+:root.theme-light .mp-main {
+  background: var(--backgroundSecondary); /* manage-payees.css:249 */
+}
+:root.theme-light .mp-card,
+:root.theme-light .dialog.display-options .do-card {
+  background: var(--backgroundPrimary); /* manage-payees.css:272, display-options.css:61 */
+}
+:root.theme-light .dialog.display-options .do-card:hover {
+  background: var(--menuHover); /* display-options.css:64 */
 }

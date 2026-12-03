@@ -530,3 +530,65 @@ test("light contrast: the Display Options and Plan Settings dialogs", async ({ p
   await expectContrast(ps.getByRole("button", { name: "Apply Settings" }));
   expect(await weakText(page, ps)).toEqual([]);
 });
+
+// The light palette follows the source's values (docs/display-options-design.md, "The light palette").
+import { openManagePayees, seedPayees } from "./support/manage-payees-seed";
+
+test("light palette: surfaces and primary button follow the source values", async ({
+  page,
+  request,
+}) => {
+  await goLight(request);
+  const p = await seedPayees(request);
+  await page.goto(`/${p.plan}/accounts/${p.checking}`);
+  await expect(html(page)).toHaveClass(/\btheme-light\b/);
+  expect(await css(page.locator("main").first(), "background-color")).toBe("rgb(255, 255, 255)");
+  const d = await openManagePayees(page, p.name);
+  // The dialog is white; its detail pane is the warm off-white; a card on it is white again.
+  expect(await css(d, "background-color")).toBe("rgb(255, 255, 255)");
+  expect(await css(d.locator(".mp-main"), "background-color")).toBe("rgb(248, 246, 242)");
+  await d.locator(".mp-name").first().click();
+  expect(await css(d.locator(".mp-card").first(), "background-color")).toBe("rgb(255, 255, 255)");
+  // The primary button is saturated with a light label, so it does not read as disabled.
+  const done = d.getByRole("button", { name: "Done", exact: true });
+  expect(await css(done, "background-color")).toBe("rgb(84, 91, 254)");
+  expect(await css(done, "color")).toBe("rgb(255, 255, 255)");
+  await expectContrast(done);
+  await done.click();
+  // The same button in Display Options.
+  await openPlan(page);
+  await openDialog(page);
+  const apply = dialog(page).getByRole("button", { name: "Apply", exact: true });
+  expect(await css(apply, "background-color")).toBe("rgb(84, 91, 254)");
+  expect(await css(apply, "color")).toBe("rgb(255, 255, 255)");
+  await expectContrast(apply);
+  await cancel(page);
+  await apiCall(request, "DELETE", `/api/v1/budgets/${p.plan}`);
+});
+
+test("light palette: the register entry Save reads on the primary fill, and a Display Options card still shows its hover", async ({
+  page,
+  request,
+}) => {
+  await goLight(request);
+  const s = await seedRegister(request);
+  await page.goto(`/${s.plan}/accounts/${s.checking}`);
+  await expect(html(page)).toHaveClass(/\btheme-light\b/);
+  await page.getByRole("button", { name: "Add Transaction" }).click();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  expect(await css(save, "background-color")).toBe("rgb(84, 91, 254)");
+  expect(await css(save, "color")).toBe("rgb(255, 255, 255)");
+  await expectContrast(save);
+  // Disabled, it fades but keeps the white label (the same button, faded, as in the dark theme).
+  await save.evaluate((b) => b.setAttribute("disabled", ""));
+  expect(await css(save, "color")).toBe("rgb(255, 255, 255)");
+  await save.evaluate((b) => b.removeAttribute("disabled"));
+  await apiCall(request, "DELETE", `/api/v1/budgets/${s.plan}`);
+  await openPlan(page);
+  await openDialog(page);
+  const c = dialog(page).locator("label.do-card").first();
+  await page.mouse.move(5, 5);
+  const rest = await css(c, "background-color");
+  await c.hover();
+  await expect.poll(() => css(c, "background-color")).not.toBe(rest);
+});
