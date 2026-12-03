@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
 import type { BackupManifest, BackupTable } from "../packages/schema/src/backup.ts";
 import {
@@ -26,11 +27,35 @@ const opt = (name: string): string => {
 const remote = opt("target") === "remote";
 const root = opt("root");
 const persist = opt("persist-to");
-const database = opt("database") || "budget-db";
+// No default: a restore always names its database (EXF-995). restore-backup.sh refuses it missing.
+const database = opt("database");
 
+/** Thrown, not exited: a `finally` (the restore.sql cleanup) must run on every failure. */
+class RestoreError extends Error {}
 function fail(msg: string): never {
-  console.error(`restore-backup: ${msg}`);
-  process.exit(1);
+  throw new RestoreError(msg);
+}
+
+/**
+ * Wrangler's own error lines, safe to print: SQL statements are dropped, quoted values are masked, and the
+ * log file path it names is kept. Never row data.
+ */
+function wranglerErrors(stderr: string): string {
+  const out: string[] = [];
+  for (const raw of stderr.split("\n")) {
+    const line = raw.trim();
+    if (!line || /\b(INSERT|UPDATE|VALUES|SELECT|CREATE|PRAGMA)\b/.test(line)) continue;
+    if (!/error|fail|constraint|logs were written|\.log/i.test(line)) continue;
+    out.push(
+      line
+        .replace(/X'[0-9a-fA-F]*'/g, "'<redacted>'")
+        .replace(/'[^']*'/g, "'<redacted>'")
+        .replace(/"(?![^"]*\.log)[^"]*"/g, '"<redacted>"')
+        .slice(0, 300),
+    );
+    if (out.length >= 8) break;
+  }
+  return out.length ? `\n  ${out.join("\n  ")}` : "";
 }
 
 function wrangler(args: string[]): string {
@@ -53,9 +78,10 @@ function wrangler(args: string[]): string {
       maxBuffer: 1 << 28,
     });
   } catch (e) {
-    // The wrangler output can hold SQL text; say only which step failed.
+    // The wrangler output can hold SQL text; print only its sanitised error lines (never stdout).
+    const x = e as { status?: number; stderr?: string };
     fail(
-      `wrangler ${args.slice(0, 3).join(" ")} failed (exit ${(e as { status?: number }).status ?? "?"})`,
+      `wrangler ${args.slice(0, 3).join(" ")} failed (exit ${x.status ?? "?"})${wranglerErrors(String(x.stderr ?? ""))}`,
     );
   }
 }
@@ -148,6 +174,70 @@ function inserts(t: BackupTable, rows: string[][]): string[] {
   return out;
 }
 
+interface Plan {
+  /** Table indexes, parents first. */
+  order: number[];
+  /** Per table index: FK columns inserted as NULL and set by UPDATE after every insert (self-references, cycles). */
+  deferred: Map<number, string[]>;
+}
+
+/** Foreign keys read from the backup's own CREATE TABLE statements (PRAGMA foreign_key_list), then a topological order. */
+function plan(m: BackupManifest): Plan {
+  const db = new DatabaseSync(":memory:");
+  db.exec("PRAGMA foreign_keys = OFF");
+  const idx = new Map(m.tables.map((t, i) => [t.name, i]));
+  const edges: { child: number; parent: number; column: string }[] = [];
+  const notNull = new Set<string>(); // "table.column"
+  try {
+    for (const t of m.tables) db.exec(t.sql);
+    for (const [child, t] of m.tables.entries()) {
+      const rows = db.prepare(`PRAGMA foreign_key_list(${qi(t.name)})`).all() as {
+        table: string;
+        from: string;
+      }[];
+      for (const c of db.prepare(`PRAGMA table_info(${qi(t.name)})`).all() as {
+        name: string;
+        notnull: number;
+      }[])
+        if (c.notnull) notNull.add(`${t.name}.${c.name}`);
+      for (const r of rows) {
+        const parent = idx.get(r.table);
+        if (parent !== undefined) edges.push({ child, parent, column: r.from });
+      }
+    }
+  } catch (e) {
+    fail(`cannot read the schema's foreign keys: ${(e as Error).message}`);
+  } finally {
+    db.close();
+  }
+  const deferredEdges = new Set<(typeof edges)[number]>(edges.filter((e) => e.child === e.parent));
+  const order: number[] = [];
+  const left = new Set(m.tables.map((_, i) => i));
+  while (left.size) {
+    const live = edges.filter(
+      (e) => !deferredEdges.has(e) && left.has(e.child) && left.has(e.parent),
+    );
+    const ready = [...left].filter((i) => !live.some((e) => e.child === i));
+    if (ready.length) {
+      for (const i of ready) {
+        order.push(i);
+        left.delete(i);
+      }
+      continue;
+    }
+    // Only cycles remain: every FK between the remaining tables is set by UPDATE afterwards.
+    for (const e of live) deferredEdges.add(e);
+  }
+  const deferred = new Map<number, string[]>();
+  for (const e of deferredEdges) {
+    const t = m.tables[e.child] as BackupTable;
+    if (notNull.has(`${t.name}.${e.column}`))
+      fail(`table ${t.name}: ${e.column} is a NOT NULL foreign key in a cycle; cannot order it`);
+    deferred.set(e.child, [...new Set([...(deferred.get(e.child) ?? []), e.column])]);
+  }
+  return { order, deferred };
+}
+
 function restore(from: string) {
   const m = readManifest(from);
   const byTable = readParts(from, m);
@@ -161,11 +251,39 @@ function restore(from: string) {
     fail(
       `the target database is not empty (${n ?? "unknown"} tables); restore into a new, empty database`,
     );
+  const { order, deferred } = plan(m);
+  if (deferred.size)
+    console.log(
+      `foreign keys set after the inserts: ${[...deferred].map(([i, c]) => `${m.tables[i]?.name}(${c.join(",")})`).join(" ")}`,
+    );
   const sql = ["PRAGMA defer_foreign_keys = on;"];
   for (const t of m.tables) sql.push(`${t.sql};`);
-  for (const [i, t] of m.tables.entries()) {
-    for (const stmt of inserts(t, byTable[i] as string[][])) sql.push(stmt);
+  const fixups: string[] = [];
+  for (const i of order) {
+    const t = m.tables[i] as BackupTable;
+    let rows = byTable[i] as string[][];
+    const cols = deferred.get(i);
+    if (cols?.length) {
+      // Row layout: the rowid first unless it is an alias column, then t.columns in order.
+      const off = t.rowid_alias ? 0 : 1;
+      const at = cols.map((c) => off + t.columns.findIndex((x) => x.name === c));
+      const rowidAt = t.rowid_alias
+        ? off + t.columns.findIndex((x) => x.name === t.rowid_alias)
+        : 0;
+      rows = rows.map((r) => {
+        const copy = [...r];
+        const sets = cols
+          .map((c, k) => (r[at[k] as number] === "NULL" ? "" : `${qi(c)} = ${r[at[k] as number]}`))
+          .filter(Boolean);
+        if (sets.length)
+          fixups.push(`UPDATE ${qi(t.name)} SET ${sets.join(", ")} WHERE rowid = ${r[rowidAt]};`);
+        for (const a of at) copy[a] = "NULL";
+        return copy;
+      });
+    }
+    for (const stmt of inserts(t, rows)) sql.push(stmt);
   }
+  sql.push(...fixups);
   for (const ix of m.indexes) sql.push(`${ix.sql};`);
   const dir = mkdtempSync(join(tmpdir(), "restore-backup-"));
   try {
@@ -193,6 +311,14 @@ function restore(from: string) {
   console.log(`restored ${m.id}: ${m.tables.length} tables, ${m.rows_total} rows`);
 }
 
-if (cmd === "fetch") fetchBackup(opt("id"), opt("out"));
-else if (cmd === "restore") restore(opt("from"));
-else fail(`unknown command ${cmd}`);
+try {
+  if (cmd === "fetch") fetchBackup(opt("id"), opt("out"));
+  else if (cmd === "restore") {
+    if (!database) fail("restore needs --database <name>; there is no default");
+    restore(opt("from"));
+  } else fail(`unknown command ${cmd}`);
+} catch (e) {
+  if (!(e instanceof RestoreError)) throw e;
+  console.error(`restore-backup: ${e.message}`);
+  process.exit(1);
+}

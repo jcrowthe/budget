@@ -148,13 +148,32 @@ backups/d1/2026-11-25/parts/00001.ndjson.gz   one part per invocation that read 
   2. It **refuses a target that already has an application table**.
   3. It writes one SQL file: `PRAGMA defer_foreign_keys = on;`, each `CREATE TABLE`, `INSERT … VALUES` chunks of
      at most 90 KB per statement (D1 allows 100 KB), then each `CREATE INDEX`.
+     **The remote restore is dependency-ordered:** the inserts are emitted parents first, computed from the
+     backup's own `CREATE TABLE` statements (`PRAGMA foreign_key_list`). The D1 `/import` API does not honour
+     `defer_foreign_keys`, so the pragma stays but the order is what makes the import pass. A self-referencing
+     or cyclic foreign key is inserted as NULL and set by `UPDATE … WHERE rowid` after all inserts (the run
+     prints which tables); the schema has none today. A NOT NULL foreign key in a cycle is refused.
   4. It runs the file with `wrangler d1 execute`, then compares every table's count with the manifest. It exits 0
      only when they all match.
-  5. It prints table names and counts, never values.
+  5. It prints table names and counts, never values. A wrangler failure prints wrangler's error lines (SQL
+     statements dropped, quoted values masked, the log path kept). Any failure deletes `restore.sql` and its temp
+     directory first.
+  6. `--database` is required, local and remote; nothing defaults to `budget-db`.
 - **Target guards** (exit 2, before any wrangler call):
   - `--remote` without `--confirm-remote-production` is refused;
   - no target is refused;
   - `--local` without an absolute `--persist-to` is refused, so the dev's own state is never touched by mistake.
+
+### Restore drill, 2026-12-02 backup (EXF-995)
+
+- `fetch` took about 11 s: 30 tables, 43 indexes, 3 parts, 9,700 rows.
+- The first remote `restore` failed after about 7.6 s with `FOREIGN KEY constraint failed
+  (SQLITE_CONSTRAINT_FOREIGNKEY)`: the tables were emitted alphabetically (children before parents) and the
+  import API ignores the deferral. The local path had passed because local `d1 execute --file` honours it.
+- Fix: dependency-ordered inserts. `scripts/test/restore-backup.test.ts` now applies the generated SQL with
+  `foreign_keys = ON` and the pragma stripped, over every foreign key in the migrations.
+- The same drill also showed a failed restore left `restore.sql` in /tmp, wrangler's error was hidden, and
+  `--database` defaulted to `budget-db`; all three are fixed.
 
 ### Local (tested: `scripts/test/restore-backup.test.ts`)
 
@@ -164,7 +183,7 @@ SRC=/abs/path/to/source-state
 # 2. download the backup's manifest and parts from the local bucket
 bash scripts/restore-backup.sh fetch 2026-11-25 --out /tmp/backup-2026-11-25 --local --persist-to "$SRC"
 # 3. restore into an EMPTY local D1 (a new directory; no migrations applied first)
-bash scripts/restore-backup.sh restore --from /tmp/backup-2026-11-25 --local --persist-to /tmp/restored-state
+bash scripts/restore-backup.sh restore --from /tmp/backup-2026-11-25 --database budget-db --local --persist-to /tmp/restored-state
 # prints "<table> <rows> ok" per table and exits 0 when every count matches the manifest
 ```
 
@@ -195,7 +214,7 @@ pnpm --filter @budget/worker exec wrangler r2 object get budget-files/backups/d1
   | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s);console.log(m.id,m.finished_at,"parts="+m.parts.length);for(const t of m.tables)console.log(t.name,t.rows)})'
 ```
 
-3. In the Worker's logs, the 04:00 invocation shows `backup done <id> tables=25 rows=… parts=…`. A
+3. In the Worker's logs, the 04:00 invocation shows `backup done <id> tables=<n> rows=… parts=…  (every table: 30 at the 2026-12-02 backup)`. A
    `backup failed | …` line means the backup did not finish.
 
 ### 8. The outcome, and the warning in the app
