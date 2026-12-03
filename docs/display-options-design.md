@@ -118,7 +118,10 @@ navy in light; the clone's light sidebar is light, so every sidebar label would 
 
 Component sheets write the label of a primary fill as `color: var(--labelPrimary)` and the hover fill as
 `background: var(--actionPrimary)`. Those sheets belong to other units, so `theme-light.css` overrides them by
-selector (with `:not(:disabled)`, so disabled colours stay). Follow-up for the owners: use `--buttonPrimaryLabel`
+selector (with `:not(:disabled)`, so disabled colours stay). A disabled primary whose only disabled style is an
+opacity (`.primary` outside dialogs, except `.primary.large`; `.acct-reconcile`, `.acct-connection-button`,
+`.popover-button.is-primary`, `.status-popup-button`, `.entry-button.is-primary`) keeps the white label too, so it
+reads as the same button faded, as in the dark theme. Dialogs keep `--buttonDisabledBackground`/`-Label`. Follow-up for the owners: use `--buttonPrimaryLabel`
 and `--buttonPrimaryBackgroundActive` in the rule, then delete the override.
 
 Label (`color: var(--buttonPrimaryLabel)`):

@@ -308,9 +308,6 @@
 :root.theme-light .reflect-btn.primary:not(:disabled) {
   color: var(--buttonPrimaryLabel); /* reflect/reflect.css:401 */
 }
-:root.theme-light .calendar-day.is-selected:not(:disabled) {
-  color: var(--buttonPrimaryLabel); /* register/entry.css:238 */
-}
 :root.theme-light .view-pill:hover:not(:disabled) {
   color: var(--buttonPrimaryLabel); /* register/register-view.css:44 */
 }
@@ -396,8 +393,19 @@
 :root.theme-light .attention-banner:hover {
   color: var(--buttonPrimaryLabel); /* see the docs list */
 }
-:root.theme-light .primary.large:not(:disabled):hover {
-  background: var(--buttonPrimaryBackgroundActive); /* global.css:733 */
+
+/*
+ * A disabled primary that fades (opacity, no colours of its own) keeps the white label, so it reads as the same
+ * button faded, as in the dark theme, not as an ink label on a pale fill. Dialogs and `.primary.large` have their
+ * own disabled colours (global.css:444, :728) and are left out.
+ */
+:root.theme-light .primary:disabled:not(.large):not(.dialog *),
+:root.theme-light .acct-reconcile:disabled,
+:root.theme-light .acct-connection-button:disabled,
+:root.theme-light .popover-button.is-primary:disabled,
+:root.theme-light .status-popup-button:disabled,
+:root.theme-light .entry-button.is-primary:disabled {
+  color: var(--buttonPrimaryLabel); /* opacity-only disabled states, see above */
 }
 
 /*

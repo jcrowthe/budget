@@ -579,6 +579,10 @@ test("light palette: the register entry Save reads on the primary fill, and a Di
   expect(await css(save, "background-color")).toBe("rgb(84, 91, 254)");
   expect(await css(save, "color")).toBe("rgb(255, 255, 255)");
   await expectContrast(save);
+  // Disabled, it fades but keeps the white label (the same button, faded, as in the dark theme).
+  await save.evaluate((b) => b.setAttribute("disabled", ""));
+  expect(await css(save, "color")).toBe("rgb(255, 255, 255)");
+  await save.evaluate((b) => b.removeAttribute("disabled"));
   await apiCall(request, "DELETE", `/api/v1/budgets/${s.plan}`);
   await openPlan(page);
   await openDialog(page);
