@@ -37,6 +37,7 @@
   --sidebarButtonBackground: rgba(255, 255, 255, 0.15);
   --sidebarButtonBackgroundHover: rgba(255, 255, 255, 0.22);
   --sidebarMarkHover: rgba(255, 255, 255, 0.22);
+  --sidebarAccent: #ffffff;
   --menuHover: #eceef7;
   --rowSelected: #e6e9fb;
   --popupBackground: #ffffff;

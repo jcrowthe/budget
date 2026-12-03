@@ -160,7 +160,7 @@ before: `--sidebarBackground`, `--sidebarHover`, `--sidebarActive`, `--sidebarLa
 #fff), `--sidebarLabelMuted` (white 75%), `--sidebarLabelSecondary` (white 85%), `--sidebarLabelNegative` (the warning
 mark on navy; light #ffb3ba, not on the source, which draws the mark white), `--sidebarPillLabelNegative` and
 `--sidebarPillBackground` (light #bf2e3b on #fff; dark the old red on nothing), `--sidebarBorder`,
-`--sidebarButtonBackground` and `-Hover`, `--sidebarMarkHover`. The sidebar's own rules use them and set
+`--sidebarButtonBackground` and `-Hover`, `--sidebarMarkHover`, `--sidebarAccent` (the focus ring of the link-status mark and the drag drop outline; dark `--actionPrimary`, light #fff: indigo on navy is 3.1:1, on the selected row 1.9:1). The sidebar's own rules use them and set
 `color: var(--sidebarLabel)` on their containers; no token is re-declared on a subtree, so the Edit Account dialog,
 menus and tooltips opened from the sidebar keep the global tokens. Contrast, measured: white on navy 15.15:1, on the
 selected row 8.96:1, on hover 12.57:1, the muted line 7.77:1 or better, the negative pill 5.72:1, the warning mark

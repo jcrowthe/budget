@@ -20,6 +20,8 @@
   --sidebarButtonBackground: var(--buttonSubtleBackground);
   --sidebarButtonBackgroundHover: var(--buttonSubtleBackgroundHover);
   --sidebarMarkHover: var(--statusMarkHover);
+  /* focus ring and drop outline inside the sidebar: dark is the accent; light is white, as indigo on navy fades (1.9:1 on the selected row) */
+  --sidebarAccent: var(--actionPrimary);
   --menuHover: #292b3d;
   --menuDisabledLabel: var(--labelTertiary);
   --labelPrimary: #fff;
